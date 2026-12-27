@@ -1,6 +1,6 @@
 [project]
 name = "urban-cad-civil3d-mcp"
-version = "0.0.7"
+version = "0.0.8"
 description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture and Blender: live, through a plugin, or headless"
 readme = "README.md"
 requires-python = ">=3.11"

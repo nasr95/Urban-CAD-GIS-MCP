@@ -24,8 +24,8 @@ exit /b %errorlevel%
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Version = '0.0.7'
-$PluginSha = 'fe28cceb88e5dffb39314721393ae29464af4d6c955d5d2c5a05dc3434c2971f'  # bundle.ps1 writes it
+$Version = '0.0.8'
+$PluginSha = '776c1ee066a1b61fed736ec40c404de28a29af41e678609f17173f8b18fd1e73'  # bundle.ps1 writes it
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 
@@ -331,25 +331,52 @@ function Test-Redirected {
     try { Test-Path "$env:LOCALAPPDATA\Packages\*\LocalCache\Roaming\$name" } finally { Remove-Item "$env:APPDATA\$name" -Force }
 }
 
-function Start-Outside([int]$minutes = 30) {
+function Open-Outside([string]$file) { & "$env:SystemRoot\explorer.exe" $file }
+
+function Start-Outside([int]$minutes = 50) {
     # Runs this same file again through Explorer, as a double click would, and passes on what it prints.
-    New-Item -ItemType Directory -Force $Root | Out-Null
-    Remove-Item "$Root\result.txt", "$Root\result.code" -ErrorAction SilentlyContinue
-    [IO.File]::WriteAllBytes("$Root\Urban-Cad-Setup.cmd", [IO.File]::ReadAllBytes($env:SETUP_FILE))
+    # Each run has a folder of its own, so two at once do not read each other's answer.
+    $run = "$Root\run\$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Force $run | Out-Null
+    [IO.File]::WriteAllBytes("$run\Urban-Cad-Setup.cmd", [IO.File]::ReadAllBytes($env:SETUP_FILE))
     $lines = '@echo off', 'title Urban Cad setup', 'echo Installing, this window closes by itself...', 'set "SETUP_OUTSIDE=1"',
         'call "%~dp0Urban-Cad-Setup.cmd" /quiet > "%~dp0result.txt" 2>&1', '>"%~dp0result.code" echo %errorlevel%', 'exit'
-    [IO.File]::WriteAllText("$Root\run.cmd", ($lines -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
-    & "$env:SystemRoot\explorer.exe" "$Root\run.cmd"
+    [IO.File]::WriteAllText("$run\run.cmd", ($lines -join "`r`n") + "`r`n", [Text.Encoding]::ASCII)
+    Open-Outside "$run\run.cmd"
     $limit = (Get-Date).AddMinutes($minutes)
-    while (-not (Test-Path "$Root\result.code")) {
-        if ((Get-Date) -gt $limit) { return @{ Code = 1; Text = "لم يبدأ التركيب أو لم ينته. افتح هذا الملف بضغطتين: $Root\run.cmd" } }
+    while (-not (Test-Path "$run\result.code")) {
+        if ((Get-Date) -gt $limit) { return @{ Code = 1; Text = "لم يبدأ التركيب أو لم ينته. افتح هذا الملف بضغطتين: $run\run.cmd" } }
         Start-Sleep -Milliseconds 500
     }
     Start-Sleep -Milliseconds 300
-    @{ Code = [int][IO.File]::ReadAllText("$Root\result.code").Trim(); Text = [IO.File]::ReadAllText("$Root\result.txt").Trim() }
+    @{ Code = [int][IO.File]::ReadAllText("$run\result.code").Trim(); Text = [IO.File]::ReadAllText("$run\result.txt").Trim() }
+    Remove-Item -LiteralPath $run -Recurse -Force -ErrorAction SilentlyContinue
+}
+
+function Wait-Turn($state, [int]$minutes = 40) {
+    # One installation at a time: two would take each other's files. Windows frees the lock if its owner is closed.
+    New-Item -ItemType Directory -Force $Root | Out-Null
+    $limit = (Get-Date).AddMinutes($minutes)
+    while ($true) {
+        try { return [IO.File]::Open("$Root\setup.lock", 'OpenOrCreate', 'ReadWrite', 'None') } catch [IO.IOException] {
+            if ((Get-Date) -gt $limit) { throw 'تركيب آخر ما زال يعمل. انتظر حتى ينتهي ثم جرّب مرة ثانية.' }
+            $state.Steps[0] = @{ Status = 'run'; Text = 'تركيب آخر يعمل الآن، ننتظر حتى ينتهي...' }
+            Start-Sleep -Milliseconds 500
+        }
+    }
 }
 
 function Invoke-Setup($state) {
+    try { $turn = Wait-Turn $state } catch {
+        $state.Steps[0] = @{ Status = 'fail'; Text = [string]$_.Exception.Message }
+        $state.Result = 'fail'
+        $state.Done = $true
+        return
+    }
+    try { Invoke-Steps $state } finally { $turn.Dispose() }
+}
+
+function Invoke-Steps($state) {
     # Runs the steps. $state.Steps[i] = @{ Status; Text }; Status: wait, run, ok, skip, warn, fail.
     Write-Log "setup $Version started"
     $actions = { Install-Uv }, { Install-Server }, { Install-Plugin }, { Install-BlenderAddon }, { Connect-Assistants }

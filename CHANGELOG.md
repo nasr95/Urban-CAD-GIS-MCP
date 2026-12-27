@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.8] - 2026-12-27
+
+### Fixed
+
+- Two installations at the same time, for example from Claude and Codex, wait for each other. One used to stop because
+  the other was replacing the same files.
+
+### Changed
+
+- The installation message is two lines and the project's link. The steps for the assistant are in the README.
+
+### Not in 0.0.8
+
+- The items listed under "Not in 0.0.7" and below.
+
 ## [0.0.7] - 2026-12-27
 
 ### Added
