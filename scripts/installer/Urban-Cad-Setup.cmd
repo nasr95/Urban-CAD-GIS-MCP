@@ -4,6 +4,7 @@ setlocal
 set "SETUP_FILE=%~f0"
 set "SETUP_MODE=gui"
 set "SETUP_STYLE=Hidden"
+set "PSModulePath="
 if /i "%~1"=="/quiet" set "SETUP_MODE=quiet"
 if /i "%~1"=="/quiet" set "SETUP_STYLE=Normal"
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle %SETUP_STYLE% -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($env:SETUP_FILE, [Text.Encoding]::UTF8)))"
@@ -11,7 +12,8 @@ exit /b %errorlevel%
 #>
 # Urban Cad_Civil3D MCP: the whole installation in one file. An assistant runs it with /quiet (text only, exit code
 # 0 done, 1 not complete, 2 a program must be closed first); a double click opens a window with one button.
-# The lines above are a batch file that hands this same file to Windows PowerShell 5.1; the rest is PowerShell.
+# The lines above are a batch file that hands this same file to Windows PowerShell 5.1; the rest is PowerShell. They
+# empty PSModulePath, because the one PowerShell 7 passes on hides some of the commands of 5.1.
 # It needs no administrator rights, no Git and no uv. It writes to:
 #   %USERPROFILE%\.urban-cad-mcp                    its own uv, the server, the log
 #   %APPDATA%\Autodesk\ApplicationPlugins           the Civil 3D plugin (through the plugin's own install.ps1)
@@ -96,7 +98,7 @@ function Get-VerifiedFile([string]$url, [string]$sha, [string]$path) {
             Start-Sleep -Seconds 2
         }
     }
-    $actual = (Get-FileHash $path -Algorithm SHA256).Hash
+    $actual = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([IO.File]::ReadAllBytes($path))) -replace '-'
     if ($actual -ne $sha) {
         Remove-Item $path -Force
         Write-Log "SHA256 of $url is $actual, expected $sha"

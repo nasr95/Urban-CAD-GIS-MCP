@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   limit of 650.
 - A new demo film (2:37): the 3D part is longer, with a drone view of the whole site down to its streets, and one villa with its levels.
 
+### Not in 0.0.7
+
+- The setup file is not digitally signed, so Windows may show a warning.
+- The Civil 3D plugin loading by itself after the installation was not tried yet.
+- The items listed under "Not in 0.0.6" and below.
+
 ## [0.0.6] - 2026-12-26
 
 ### Changed

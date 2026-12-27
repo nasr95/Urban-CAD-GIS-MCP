@@ -15,7 +15,7 @@ from . import commands, link
 bl_info = {
     "name": "Urban Cad_Civil3D link",
     "author": "Mohamed Mahmoud Nasrallah",
-    "version": (0, 0, 6),
+    "version": (0, 0, 7),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > CAD link",
     "description": "Lets Urban Cad_Civil3D MCP work in this Blender",

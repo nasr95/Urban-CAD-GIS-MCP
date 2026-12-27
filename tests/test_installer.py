@@ -6,6 +6,7 @@ Its functions run in Windows PowerShell with every folder it writes to moved int
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -157,15 +158,25 @@ def test_no_assistant_is_a_warning(machine) -> None:
 
 
 @windows_only
-def test_a_file_with_another_hash_is_refused(machine) -> None:
+def test_only_the_file_with_its_hash_is_used(machine) -> None:
+    # On GitHub this starts from PowerShell 7, where Windows PowerShell has no Get-FileHash.
     source = machine.home / "source.zip"
-    source.write_bytes(b"not the plugin")
+    source.write_bytes(b"the plugin")
     target = machine.home / "got.zip"
+    get = f"Get-VerifiedFile '{source.as_uri()}'"
+    right = hashlib.sha256(b"the plugin").hexdigest()
     said = machine(
-        f"try {{ Get-VerifiedFile '{source.as_uri()}' ('0' * 64) '{target}'; 'used' }} catch {{ 'refused' }}"
+        f"{get} '{right}' '{target}'; Test-Path '{target}'; "
+        f"try {{ {get} ('0' * 64) '{target}'; 'used' }} catch {{ [string]$_ }}"
     )
-    assert said == "refused"
+    assert said.startswith("True")
+    assert "غير مطابق" in said
     assert not target.exists()
+
+
+def test_it_does_not_take_the_modules_of_powershell_7() -> None:
+    header = SETUP.read_text(encoding="utf-8").split("#>")[0]
+    assert 'set "PSModulePath="' in header
 
 
 @windows_only
