@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Two installations at the same time, for example from Claude and Codex, wait for each other. One used to stop because
+  the other was replacing the same files.
+
 ## [0.0.7] - 2026-12-27
 
 ### Added

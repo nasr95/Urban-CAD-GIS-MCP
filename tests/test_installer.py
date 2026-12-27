@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -249,3 +250,33 @@ def test_python_can_print_an_arabic_path(machine) -> None:
         f"(Invoke-Native '{sys.executable}' @('-c', 'import os; print(os.environ[\"USERPROFILE\"])')).Out"
     )
     assert said == str(machine.home)
+
+
+@windows_only
+def test_two_installations_wait_for_each_other(machine) -> None:
+    # Seen on 2026-12-27: two assistants ran it at once, and one took the server's files from the other.
+    marks = machine.home / "marks.txt"
+    step = (
+        f"{{ [IO.File]::AppendAllText('{marks}', \"$PID \"); Start-Sleep -Milliseconds 700; 'x' }}"
+    )
+    names = ("Uv", "Server", "Plugin", "BlenderAddon")
+    code = "; ".join(f"function Install-{name} {step}" for name in names)
+    code += f"; function Connect-Assistants {step}; $s = New-State; Invoke-Setup $s; $s.Result"
+    with ThreadPoolExecutor(2) as pool:
+        assert list(pool.map(machine, [code, code])) == ["ok", "ok"]
+    order = marks.read_text(encoding="utf-8").split()
+    assert len(order) == 10
+    assert len(set(order[:5])) == 1 and len(set(order[5:])) == 1, order
+
+
+@windows_only
+def test_each_run_outside_has_its_own_files(machine) -> None:
+    stub = machine.home / "stub.cmd"
+    stub.write_text("@echo hello %1\n@exit /b 7\n", encoding="ascii")
+    code = (
+        f"$env:SETUP_FILE = '{stub}'; function Open-Outside($file) {{ & cmd.exe /c $file | Out-Null }}; "
+        '$r = Start-Outside 1; "$($r.Code) $($r.Text)"'
+    )
+    with ThreadPoolExecutor(2) as pool:
+        said = [text.split() for text in pool.map(machine, [code, code])]
+    assert [text[:3] for text in said] == [["7", "hello", "/quiet"]] * 2
