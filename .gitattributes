@@ -1,6 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 templates/*.dxf text eol=crlf
+scripts/installer/*.cmd text eol=crlf
 templates/*.dwt binary
 *.dwt binary
 *.dwg binary

@@ -109,7 +109,34 @@ def test_assigning_to_the_setting_fails_loudly(monkeypatch):
 def test_unset_attaches_to_autocad_on_both_paths(monkeypatch, com_calls):
     monkeypatch.delenv("CAD_PROGID", raising=False)
     cb._acad_app()
-    assert com_calls == [("GetActiveObject", DEFAULT), ("Dispatch", DEFAULT)]
+    assert com_calls[0] == ("GetActiveObject", DEFAULT)
+    assert com_calls[-1] == ("Dispatch", DEFAULT)
+    # Before it starts one, it looks for every release: the default names a single one.
+    looked = [progid for call, progid in com_calls if call == "GetActiveObject"]
+    assert looked[1:3] == [f"{DEFAULT}.26", f"{DEFAULT}.25.1"] and looked[-1] == f"{DEFAULT}.19"
+
+
+def test_another_release_that_is_open_is_used(monkeypatch, com_calls):
+    """Windows has 2026 registered as the default while 2027 is the one open."""
+    monkeypatch.delenv("CAD_PROGID", raising=False)
+    monkeypatch.delenv("CAD_VERSION", raising=False)
+    open_app = types.SimpleNamespace(Visible=True)
+
+    def _only_2027(progid):
+        if progid != f"{DEFAULT}.26":
+            raise OSError("no running instance (fake)")
+        return open_app
+
+    monkeypatch.setattr(cb.win32com.client, "GetActiveObject", _only_2027)
+    assert cb._acad_app() is open_app
+    assert com_calls == []
+
+
+def test_a_chosen_version_looks_for_that_one_only(monkeypatch, com_calls):
+    monkeypatch.delenv("CAD_PROGID", raising=False)
+    monkeypatch.setenv("CAD_VERSION", "2026")
+    cb._acad_app()
+    assert {progid for _, progid in com_calls} == {f"{DEFAULT}.25.1"}
 
 
 def test_the_configured_progid_reaches_both_call_sites(monkeypatch, com_calls):

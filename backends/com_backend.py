@@ -454,6 +454,17 @@ def _solid_3d_capability() -> FeatureCapability:
     return FeatureCapability(False, reason="opt_in_disabled:set ENABLE_3D=true")
 
 
+def _running_app(progid: str):
+    """The running application, whichever installed release it is; raises the first refusal when there is none."""
+    first: Exception | None = None
+    for candidate in config.running_progids(progid):
+        try:
+            return win32com.client.GetActiveObject(candidate)
+        except Exception as exc:
+            first = first or exc
+    raise first
+
+
 def _acad_app():
     """Return (or lazily create) the CAD Application COM object.
 
@@ -477,7 +488,7 @@ def _acad_app():
     if "app" not in _COM_STATE:
         progid = config.settings.cad_progid
         try:
-            _COM_STATE["app"] = win32com.client.GetActiveObject(progid)
+            _COM_STATE["app"] = _running_app(progid)
         except Exception as exc:
             if config.settings.cad_launch == "never":
                 log.debug("GetActiveObject(%r) failed and CAD_LAUNCH=never: %s", progid, exc)
@@ -5838,7 +5849,7 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
             launched = False
             if app is None:
                 try:
-                    app = win32com.client.GetActiveObject(progid)
+                    app = _running_app(progid)
                 except Exception as exc:
                     if config.settings.cad_launch == "never":
                         raise CadNotRunningError(progid, detail=str(exc)) from None
