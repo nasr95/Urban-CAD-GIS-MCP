@@ -104,22 +104,26 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 ## التركيب برسالة واحدة
 
-انسخ هذه الرسالة كما هي، والصقها في Claude Code أو Codex أو أي مساعد يستطيع تشغيل الأوامر على جهازك. المساعد ينفذ الخطوات كلها:
+لتثبيت الأداة تلقائيًا على Windows، انسخ الرسالة التالية وأرسلها إلى Claude Code أو Codex على جهازك:
 
 ```text
-ركّب لي أداة Urban Cad_Civil3D MCP على هذا الجهاز ونفّذ الخطوات كلها بنفسك. أوافق على تنزيل ملفات الأداة وتركيبها.
-لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، بل الإضافات داخل الموجود منها فقط. ولا تغلق أي برنامج مفتوح، بل اطلب مني إغلاقه.
-
-1. نزّل هذا الملف في مجلد مؤقت:
-   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.8/Urban-Cad-Setup.cmd
-2. شغّله من PowerShell بالخيار /quiet وانتظر حتى 15 دقيقة:  & .\Urban-Cad-Setup.cmd /quiet
-   الملف يعرف إصدارات البرامج الموجودة وحده، ويركّب الأداة وإضافة Civil 3D وإضافة Blender، ويربط Claude و Codex.
-3. إذا انتهى بالرمز 2 فاطلب مني إغلاق البرامج التي ذكرها، ثم شغّله مرة ثانية.
-   وإذا انتهى بالرمز 1 فاقرأ ملف التفاصيل الذي ذكره، وأخبرني بالخطوة الناقصة وحلها.
-4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم الذي طبعه الملف إلى إعدادات MCP عندك، ومعه DISCOVERY_MODE=search،
-   واحتفظ بالإعدادات الموجودة كما هي.
-5. لخّص لي ما تم، ثم اطلب مني إعادة تشغيل المساعد، وفتح رسم تجريبي، وكتابة: اعرض ملخص الرسم المفتوح.
+ركّب لي Urban Cad_Civil3D MCP تلقائيًا، ونفّذ جميع الخطوات بنفسك. أوافق على تنزيل الأداة وتثبيتها.
+استخدم الرابط التالي، وأضف الـ MCP والإضافات اللازمة:
+https://github.com/nasr95/Urban-Cad_Civil3D-MCP
 ```
+
+بعد انتهاء التركيب أعد تشغيل المساعد، وافتح رسمًا تجريبيًا، واكتب: «اعرض ملخص الرسم المفتوح».
+
+<details>
+<summary>خطوات المساعد (يقرؤها وينفذها وحده)</summary>
+
+1. نزّل [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.8/Urban-Cad-Setup.cmd) في مجلد مؤقت، وشغّله من PowerShell وانتظر حتى 15 دقيقة: `& .\Urban-Cad-Setup.cmd /quiet`
+2. لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، ولا تغلق أي برنامج مفتوح.
+3. الرمز 0: تم. الرمز 2: اطلب من المستخدم إغلاق البرامج المذكورة ثم شغّله مرة ثانية. الرمز 1: اقرأ ملف التفاصيل المذكور، واشرح الخطوة الناقصة وحلها.
+4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم المطبوع إلى إعدادات MCP عندك، ومعه `DISCOVERY_MODE=search`، واحتفظ بالإعدادات الموجودة.
+5. لخّص ما تم، ثم اطلب من المستخدم إعادة تشغيل المساعد.
+
+</details>
 
 | ما يجده على الجهاز | ما يركّبه |
 |---|---|
@@ -393,22 +397,26 @@ Ask for example: "Take the plan into Blender on the design surface, with the vil
 
 ## Install with one message
 
-Copy this message as it is and paste it into Claude Code, Codex, or any assistant that can run commands on your computer. The assistant does all the steps:
+To install the tool on Windows, copy this message and send it to Claude Code or Codex on your computer:
 
 ```text
-Install the Urban Cad_Civil3D MCP tool on this computer and do all the steps yourself. I agree to downloading and installing the tool's files.
-Do not install AutoCAD, Civil 3D or Blender themselves, only the add-ons inside the ones I have. Do not close any open program; ask me to.
-
-1. Download this file to a temporary folder:
-   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.8/Urban-Cad-Setup.cmd
-2. Run it from PowerShell with /quiet and allow up to 15 minutes:  & .\Urban-Cad-Setup.cmd /quiet
-   It finds the installed releases by itself, installs the tool, the Civil 3D plugin and the Blender add-on, and connects Claude and Codex.
-3. If it ends with code 2, ask me to close the programs it names, then run it again.
-   If it ends with code 1, read the log file it names and tell me which step is missing and how to solve it.
-4. If you are not Claude or Codex, add the server command it printed to your own MCP settings, with DISCOVERY_MODE=search,
-   and keep the existing settings.
-5. Tell me what was done, then ask me to restart the assistant, open a test drawing and ask for a summary of it.
+Install Urban Cad_Civil3D MCP for me automatically and do all the steps yourself. I agree to downloading and installing it.
+Use this link, and add the MCP and the add-ons it needs:
+https://github.com/nasr95/Urban-Cad_Civil3D-MCP
 ```
+
+When it is done, restart the assistant, open a test drawing and ask for a summary of it.
+
+<details>
+<summary>Steps for the assistant (it reads and does them itself)</summary>
+
+1. Download [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.8/Urban-Cad-Setup.cmd) to a temporary folder, run it from PowerShell and allow up to 15 minutes: `& .\Urban-Cad-Setup.cmd /quiet`
+2. Do not install AutoCAD, Civil 3D or Blender themselves, and do not close any open program.
+3. Code 0: done. Code 2: ask the user to close the programs it names, then run it again. Code 1: read the log file it names, and explain the missing step and its solution.
+4. If you are not Claude or Codex, add the server command it printed to your own MCP settings, with `DISCOVERY_MODE=search`, and keep the existing settings.
+5. Tell the user what was done, then ask them to restart the assistant.
+
+</details>
 
 | Found on the computer | What it installs |
 |---|---|
