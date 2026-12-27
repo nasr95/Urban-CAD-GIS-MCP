@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.7] - 2026-12-27
+
 ### Added
 
 - Installation with one message to an assistant (README). It runs `Urban-Cad-Setup.cmd /quiet`, which installs the

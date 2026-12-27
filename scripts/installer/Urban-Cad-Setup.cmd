@@ -22,8 +22,8 @@ exit /b %errorlevel%
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Version = '0.0.6'
-$PluginSha = 'c63be06ceb9ac13a109c0dbbed85cde87a235b566b23fa6d660bbd3232200c82'  # bundle.ps1 writes it
+$Version = '0.0.7'
+$PluginSha = 'fe28cceb88e5dffb39314721393ae29464af4d6c955d5d2c5a05dc3434c2971f'  # bundle.ps1 writes it
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 

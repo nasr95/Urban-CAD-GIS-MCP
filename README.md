@@ -34,7 +34,7 @@
 
 للأمانة: إحداثيات التخطيط حُسبت بكود Python كتبه Claude، ثم رُسمت بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا بجودة عالية، 2:37 دقيقة](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
-**الإصدار: ألفا 0.0.6.** اسم جديد للأداة (كان اسمها autocad-civil3d-mcp)، و17 أداة تعمل داخل Blender المفتوح أمامك. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+**الإصدار: ألفا 0.0.7.** التركيب برسالة واحدة للمساعد، ومعه إضافتا Civil 3D و Blender، والاتصال بإصدار الأوتوكاد المفتوح تلقائيًا. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 </div>
 
@@ -54,7 +54,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 **From the first sketch to the last detail.** The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake. The idea is Mohamed Nasrallah's, and Claude helped him carry it out and visualise it through this tool, in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. The layout coordinates were computed with Python code written by Claude, then drawn through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates, made outside the tool, from a drone view of the whole site down to the levels at the entrance of one villa. [Full video in high quality, 2:37](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
-**Version: Alpha 0.0.6.** A new name (it was autocad-civil3d-mcp), and 17 tools that work in the Blender you have open. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+**Version: Alpha 0.0.7.** Installation with one message to the assistant, the Civil 3D and Blender add-ons included, and it connects to the AutoCAD release that is open. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
 [The full guide in English is below](#english)
 
@@ -111,7 +111,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، بل الإضافات داخل الموجود منها فقط. ولا تغلق أي برنامج مفتوح، بل اطلب مني إغلاقه.
 
 1. نزّل هذا الملف في مجلد مؤقت:
-   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd
+   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.7/Urban-Cad-Setup.cmd
 2. شغّله من PowerShell بالخيار /quiet وانتظر حتى 15 دقيقة:  & .\Urban-Cad-Setup.cmd /quiet
    الملف يعرف إصدارات البرامج الموجودة وحده، ويركّب الأداة وإضافة Civil 3D وإضافة Blender، ويربط Claude و Codex.
 3. إذا انتهى بالرمز 2 فاطلب مني إغلاق البرامج التي ذكرها، ثم شغّله مرة ثانية.
@@ -130,13 +130,13 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 لا يحتاج إلى Git أو uv أو صلاحيات مدير الجهاز. وإذا بدأ من داخل Claude Desktop فقد تظهر نافذة سوداء حتى ينتهي، لأنه يعيد تشغيل نفسه خارج مجلدات التطبيق الخاصة حتى ترى البرامج الإضافات.
 
-وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
+وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.7/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
 
 ## طريقة التركيب خطوة بخطوة
 
 **أولًا: الإضافة داخل Civil 3D**
 
-1. حمّل الملف `civil3d-plugin-0.0.6.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) وفك ضغطه.
+1. حمّل الملف `civil3d-plugin-0.0.7.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) وفك ضغطه.
 2. أغلق Civil 3D، ثم شغّل الأمر التالي من داخل المجلد:
 
 </div>
@@ -158,7 +158,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 </div>
 
 ```powershell
-uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp doctor
+uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.7" autocad-mcp doctor
 ```
 
 <div dir="rtl">
@@ -188,7 +188,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
       "command": "uvx",
       "args": [
         "--from",
-        "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6",
+        "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.7",
         "autocad-mcp"
       ],
       "env": { "DISCOVERY_MODE": "search" }
@@ -201,7 +201,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
 
 **ثالثًا: الإضافة داخل Blender (اختيارية)**
 
-1. حمّل الملف `blender-addon-0.0.6.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) ولا تفك ضغطه.
+1. حمّل الملف `blender-addon-0.0.7.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) ولا تفك ضغطه.
 2. في Blender: Edit ثم Preferences ثم Add-ons، ومن السهم أعلى اليمين اختر Install from Disk وحدد الملف.
 3. في نافذة 3D View اضغط حرف N، وستجد تبويب CAD link مكتوبًا فيه أن الاتصال يعمل.
 
@@ -400,7 +400,7 @@ Install the Urban Cad_Civil3D MCP tool on this computer and do all the steps you
 Do not install AutoCAD, Civil 3D or Blender themselves, only the add-ons inside the ones I have. Do not close any open program; ask me to.
 
 1. Download this file to a temporary folder:
-   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd
+   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.7/Urban-Cad-Setup.cmd
 2. Run it from PowerShell with /quiet and allow up to 15 minutes:  & .\Urban-Cad-Setup.cmd /quiet
    It finds the installed releases by itself, installs the tool, the Civil 3D plugin and the Blender add-on, and connects Claude and Codex.
 3. If it ends with code 2, ask me to close the programs it names, then run it again.
@@ -419,13 +419,13 @@ Do not install AutoCAD, Civil 3D or Blender themselves, only the add-ons inside 
 
 It needs no Git, uv or administrator rights. Started from inside Claude Desktop, it may show a black window until it ends: it runs itself again outside the app's private folders, so that the programs can see the add-ons.
 
-Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
+Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.7/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
 
 ## Installation step by step
 
 **1. The plugin inside Civil 3D**
 
-Download `civil3d-plugin-0.0.6.zip` from the [releases page](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
+Download `civil3d-plugin-0.0.7.zip` from the [releases page](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -438,14 +438,14 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
 
 ```powershell
-uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp doctor
+uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.7" autocad-mcp doctor
 ```
 
 Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
 
 **3. The add-on inside Blender (optional)**
 
-Download `blender-addon-0.0.6.zip` from the [releases page](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) and do not unzip it. In Blender open Edit, Preferences, Add-ons, choose Install from Disk in the arrow menu at the top right, and pick the file. In the 3D View press N: the CAD link tab shows that the link is on.
+Download `blender-addon-0.0.7.zip` from the [releases page](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases) and do not unzip it. In Blender open Edit, Preferences, Add-ons, choose Install from Disk in the arrow menu at the top right, and pick the file. In the 3D View press N: the CAD link tab shows that the link is on.
 
 The link stays on your computer and uses a secret token. Running Python code that the assistant writes is off. Only a button in that tab allows it, and it is off again when Blender restarts.
 

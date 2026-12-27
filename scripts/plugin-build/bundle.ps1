@@ -24,6 +24,6 @@ if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $bundle, "$out\install.ps1" -DestinationPath $zip
 $hash = (Get-FileHash $zip).Hash
 $setup = "$root\scripts\installer\Urban-Cad-Setup.cmd"
-$text = [IO.File]::ReadAllText($setup) -replace "(?m)^(\`$PluginSha = ')[0-9a-f]{64}", "`${1}$($hash.ToLower())"
+$text = [IO.File]::ReadAllText($setup) -replace "(?m)^(\`$PluginSha = ')[0-9a-f]{64}", "`${1}$($hash.ToLower())" -replace "`r?`n", "`r`n"  # cmd needs CRLF
 [IO.File]::WriteAllText($setup, $text, (New-Object Text.UTF8Encoding $false))
 "$zip  SHA256 $hash"
