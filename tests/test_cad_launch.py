@@ -127,7 +127,8 @@ def test_never_refuses_without_calling_dispatch(monkeypatch, seat):
     monkeypatch.setenv("CAD_LAUNCH", "never")
     with pytest.raises(errors.CadNotRunningError) as raised:
         cb._acad_app()
-    assert seat.calls == [("GetActiveObject", config.DEFAULT_CAD_PROGID)], "no Dispatch"
+    assert seat.calls[0] == ("GetActiveObject", config.DEFAULT_CAD_PROGID)
+    assert {call for call, _ in seat.calls} == {"GetActiveObject"}, "no Dispatch"
     assert "app" not in cb._COM_STATE
     assert isinstance(raised.value, RuntimeError), "every except RuntimeError still holds"
     assert config.DEFAULT_CAD_PROGID in str(raised.value)
@@ -284,7 +285,7 @@ async def test_system_launch_never_refuses_instead_of_launching(monkeypatch, com
     monkeypatch.setenv("CAD_LAUNCH", "never")
     with pytest.raises(errors.CadNotRunningError):
         await com.system_launch()
-    assert [call for call, _ in seat.calls] == ["GetActiveObject"]
+    assert {call for call, _ in seat.calls} == {"GetActiveObject"}
     assert "app" not in cb._COM_STATE
 
 
@@ -330,4 +331,4 @@ async def test_never_reaches_the_client_as_cad_not_running(monkeypatch, com, sea
         assert launch.structured_content["message"].startswith(
             f"{config.DEFAULT_CAD_PROGID} is not running"
         )
-    assert [call for call, _ in seat.calls] == ["GetActiveObject"] * 2, "nothing was launched"
+    assert {call for call, _ in seat.calls} == {"GetActiveObject"}, "nothing was launched"

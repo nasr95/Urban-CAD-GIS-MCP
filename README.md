@@ -98,36 +98,39 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 | أدوات `blender_` (17) | Blender إصدار 4.2 أو أحدث ومعه إضافة الأداة. وهي اختيارية |
 
 - إذا كان لديك إصدار أقدم من 2026 فاترك خطوة تركيب الإضافة، واكتفِ بخطوة ربط المساعد. تظهر لك الأدوات الأساسية وأدوات `civil_`.
-- إذا كان على جهازك أكثر من إصدار، فأضف `CAD_VERSION` بقيمة السنة في خانة `env`، مثل `2013` أو `2024`.
+- إذا كان على جهازك أكثر من إصدار، فالأداة تتصل بالإصدار المفتوح. ولتثبيت إصدار بعينه أضف `CAD_VERSION` بقيمة السنة في خانة `env`، مثل `2013` أو `2024`.
 - نظام Windows 10 أو أحدث.
-- برنامج [uv](https://docs.astral.sh/uv/) وبرنامج [Git](https://git-scm.com/).
+- برنامج [uv](https://docs.astral.sh/uv/) وبرنامج [Git](https://git-scm.com/)، لمن يركّب خطوة بخطوة فقط. التركيب برسالة واحدة لا يحتاج إليهما.
 
-## التركيب السريع: اطلب من Claude أو Codex أو أي مساعد (Agent) بهذا الـ Prompt
+## التركيب برسالة واحدة
 
-للتسهيل وسرعة الإضافة، استخدم هذه الطريقة المباشرة. انسخ الرسالة التالية كما هي، والصقها في Claude Code أو Codex أو أي مساعد يستطيع تشغيل الأوامر على جهازك:
+انسخ هذه الرسالة كما هي، والصقها في Claude Code أو Codex أو أي مساعد يستطيع تشغيل الأوامر على جهازك. المساعد ينفذ الخطوات كلها:
 
 ```text
-ثبّت لي أداة Urban Cad_Civil3D MCP من https://github.com/nasr95/Urban-Cad_Civil3D-MCP على هذا الجهاز.
-اسألني قبل تنزيل أي ملف أو تشغيل أي برنامج تركيب، ولا تغلق أي برنامج مفتوح بنفسك.
+ركّب لي أداة Urban Cad_Civil3D MCP على هذا الجهاز ونفّذ الخطوات كلها بنفسك. أوافق على تنزيل ملفات الأداة وتركيبها.
+لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، بل الإضافات داخل الموجود منها فقط. ولا تغلق أي برنامج مفتوح، بل اطلب مني إغلاقه.
 
-1. تأكد من وجود uv وGit. الناقص منهما ركبه بالأمر: winget install astral-sh.uv أو winget install Git.Git
-2. اعرف إصدارات AutoCAD وCivil 3D الموجودة على الجهاز وأخبرني بها.
-3. اربط الأداة بالمساعد. شغّل هذا الأمر أولًا وانتظر حتى ينتهي، فهو ينزل المكتبات مرة واحدة ويفحص الجهاز:
-     uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp doctor
-   ثم:
-   - في Claude Code شغّل:
-     claude plugin marketplace add nasr95/Urban-Cad_Civil3D-MCP
-     claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
-   - في Codex شغّل:
-     codex mcp add urban-cad-civil3d --env DISCOVERY_MODE=search -- uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp
-   - في أي برنامج آخر: أضف مقطع JSON الموجود في ملف README إلى إعدادات MCP، واحتفظ بالإعدادات الموجودة كما هي.
-4. إذا وجدت Civil 3D 2026 أو 2027 فقط: نزّل civil3d-plugin-0.0.6.zip من صفحة Releases في المشروع،
-   وقارن بصمة SHA256 بالمكتوبة هناك، وفك الضغط، واطلب مني إغلاق Civil 3D، ثم شغّل install.ps1.
-   إذا كان الإصدار أقدم فاترك هذه الخطوة، فالأدوات الأساسية وأدوات civil_ تعمل من إصدار 2013.
-5. اسألني إن كنت أريد العمل مع Blender. إذا وافقت: نزّل blender-addon-0.0.6.zip من صفحة Releases، واشرح لي
-   تركيبه بنفسي من Blender: Edit > Preferences > Add-ons > Install from Disk.
-6. اطلب مني إعادة تشغيل المساعد وفتح رسم تجريبي، ثم اعرض ملخص الرسم للتأكد من نجاح التركيب.
+1. نزّل هذا الملف في مجلد مؤقت:
+   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd
+2. شغّله من PowerShell بالخيار /quiet وانتظر حتى 15 دقيقة:  & .\Urban-Cad-Setup.cmd /quiet
+   الملف يعرف إصدارات البرامج الموجودة وحده، ويركّب الأداة وإضافة Civil 3D وإضافة Blender، ويربط Claude و Codex.
+3. إذا انتهى بالرمز 2 فاطلب مني إغلاق البرامج التي ذكرها، ثم شغّله مرة ثانية.
+   وإذا انتهى بالرمز 1 فاقرأ ملف التفاصيل الذي ذكره، وأخبرني بالخطوة الناقصة وحلها.
+4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم الذي طبعه الملف إلى إعدادات MCP عندك، ومعه DISCOVERY_MODE=search،
+   واحتفظ بالإعدادات الموجودة كما هي.
+5. لخّص لي ما تم، ثم اطلب مني إعادة تشغيل المساعد، وفتح رسم تجريبي، وكتابة: اعرض ملخص الرسم المفتوح.
 ```
+
+| ما يجده على الجهاز | ما يركّبه |
+|---|---|
+| أي إصدار من AutoCAD أو Civil 3D من 2013 إلى 2027 | الأداة نفسها، وتتصل بالإصدار المفتوح |
+| Civil 3D 2026 أو 2027 | إضافة Civil 3D |
+| Blender 4.2 أو أحدث | إضافة Blender داخل كل إصدار موجود، مفعّلة |
+| Claude Desktop أو Claude Code أو Codex | الربط بالأداة، بعد حفظ نسخة من إعدادات Claude Desktop و Codex |
+
+لا يحتاج إلى Git أو uv أو صلاحيات مدير الجهاز. وإذا بدأ من داخل Claude Desktop فقد تظهر نافذة سوداء حتى ينتهي، لأنه يعيد تشغيل نفسه خارج مجلدات التطبيق الخاصة حتى ترى البرامج الإضافات.
+
+وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
 
 ## طريقة التركيب خطوة بخطوة
 
@@ -384,36 +387,39 @@ Ask for example: "Take the plan into Blender on the design surface, with the vil
 | `blender_` tools (17) | Blender 4.2 or later with this tool's add-on. Optional |
 
 - With a release older than 2026, skip the plugin step and only connect the assistant. The core tools and the `civil_` tools are then listed.
-- With several releases on one computer, set `CAD_VERSION` to the year under `env`, for example `2013` or `2024`.
+- With several releases on one computer, the tool connects to the one that is open. To keep to one release, set `CAD_VERSION` to its year under `env`, for example `2013` or `2024`.
 - Windows 10 or later.
-- [uv](https://docs.astral.sh/uv/) and [Git](https://git-scm.com/).
+- [uv](https://docs.astral.sh/uv/) and [Git](https://git-scm.com/), only for the step by step installation. The one message needs neither.
 
-## Quick installation: give this prompt to Claude, Codex or any agent
+## Install with one message
 
-This is the direct and fastest way. Copy this message as it is and paste it into Claude Code, Codex, or any assistant that can run commands on your computer:
+Copy this message as it is and paste it into Claude Code, Codex, or any assistant that can run commands on your computer. The assistant does all the steps:
 
 ```text
-Install the Urban Cad_Civil3D MCP tool from https://github.com/nasr95/Urban-Cad_Civil3D-MCP on this computer.
-Ask me before you download any file or run any installer, and do not close any open program yourself.
+Install the Urban Cad_Civil3D MCP tool on this computer and do all the steps yourself. I agree to downloading and installing the tool's files.
+Do not install AutoCAD, Civil 3D or Blender themselves, only the add-ons inside the ones I have. Do not close any open program; ask me to.
 
-1. Check that uv and Git are installed. If one is missing: winget install astral-sh.uv or winget install Git.Git
-2. Find which AutoCAD and Civil 3D releases are on this computer and tell me.
-3. Connect the tool to the assistant. First run this and wait until it ends; it downloads the libraries once and checks the computer:
-     uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp doctor
-   Then:
-   - In Claude Code, run:
-     claude plugin marketplace add nasr95/Urban-Cad_Civil3D-MCP
-     claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
-   - In Codex, run:
-     codex mcp add urban-cad-civil3d --env DISCOVERY_MODE=search -- uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.6" autocad-mcp
-   - In any other client, add the JSON block from the README to its MCP settings and keep the existing settings.
-4. Only if Civil 3D 2026 or 2027 is installed: download civil3d-plugin-0.0.6.zip from the project's Releases page,
-   compare its SHA256 with the one written there, unzip it, ask me to close Civil 3D, then run install.ps1.
-   With an older release skip this step: the core tools and the civil_ tools work from release 2013.
-5. Ask me whether I want to work with Blender. If so, download blender-addon-0.0.6.zip from the Releases page and
-   explain how I install it myself in Blender: Edit > Preferences > Add-ons > Install from Disk.
-6. Ask me to restart the assistant and open a test drawing, then show a summary of the drawing to confirm it works.
+1. Download this file to a temporary folder:
+   https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd
+2. Run it from PowerShell with /quiet and allow up to 15 minutes:  & .\Urban-Cad-Setup.cmd /quiet
+   It finds the installed releases by itself, installs the tool, the Civil 3D plugin and the Blender add-on, and connects Claude and Codex.
+3. If it ends with code 2, ask me to close the programs it names, then run it again.
+   If it ends with code 1, read the log file it names and tell me which step is missing and how to solve it.
+4. If you are not Claude or Codex, add the server command it printed to your own MCP settings, with DISCOVERY_MODE=search,
+   and keep the existing settings.
+5. Tell me what was done, then ask me to restart the assistant, open a test drawing and ask for a summary of it.
 ```
+
+| Found on the computer | What it installs |
+|---|---|
+| Any AutoCAD or Civil 3D from 2013 to 2027 | The tool itself; it connects to the release that is open |
+| Civil 3D 2026 or 2027 | The Civil 3D plugin |
+| Blender 4.2 or newer | The Blender add-on in every release found, enabled |
+| Claude Desktop, Claude Code or Codex | The connection, after keeping a copy of the Claude Desktop and Codex settings |
+
+It needs no Git, uv or administrator rights. Started from inside Claude Desktop, it may show a black window until it ends: it runs itself again outside the app's private folders, so that the programs can see the add-ons.
+
+Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-Cad_Civil3D-MCP/releases/download/v0.0.6/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
 
 ## Installation step by step
 

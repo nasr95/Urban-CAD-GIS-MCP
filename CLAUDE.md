@@ -13,6 +13,7 @@ The server's name is `server.SERVER_NAME`. The texts of the six listed tools (`d
 `drawing_export_blender` lives in `engineering/blender/`: `scene.py` is pure (snapshot in, JSON-ready scene out), `run.py` starts Blender the way `backends/dwg_read.py` starts the console, `build_scene.py` runs inside Blender and prints `SCENE {json}`. The tests set `BLENDER_PATH=off`.
 A call with no drawing open raises `NoDocumentOpenError` (kind `no_document`), never a bare `RuntimeError`.
 Build the plugin with `scripts/plugin-build/build.ps1 -Year 2026|2027`, its bundle and zip with `bundle.ps1`.
+`scripts/installer/Urban-Cad-Setup.cmd` is the one-click installer (a batch header, then PowerShell 5.1), uploaded to each release. A release bumps its `$Version`; `bundle.ps1` writes the plugin's SHA256 into it, so commit it after the bundle is built and upload that same zip.
 
 ## Project Overview
 

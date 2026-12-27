@@ -289,8 +289,16 @@ def _get_active_object(progid: str):
     import pythoncom  # noqa: F401 - pywin32; ImportError means no live check
     import win32com.client
 
+    from config import running_progids
+
     pythoncom.CoInitialize()
-    return win32com.client.GetActiveObject(progid)
+    first: Exception | None = None
+    for candidate in running_progids(progid):
+        try:
+            return win32com.client.GetActiveObject(candidate)
+        except Exception as exc:  # noqa: BLE001 - not running, or refused
+            first = first or exc
+    raise first
 
 
 def _live_probe(ctx: Context) -> Row:

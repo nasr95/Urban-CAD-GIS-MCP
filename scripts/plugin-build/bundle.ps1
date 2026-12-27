@@ -1,6 +1,7 @@
 <#
 Builds the plugin for every AutoCAD / Civil 3D release installed here and packs the autoloader bundle with its installer:
   build\release\Civil3DMcp.bundle and build\release\civil3d-plugin-<version>.zip
+and writes the zip's SHA256 into scripts\installer\Urban-Cad-Setup.cmd, which goes to the release beside it.
 #>
 param([string[]]$Years = @('2026', '2027'))
 $ErrorActionPreference = 'Stop'
@@ -21,4 +22,8 @@ $version = ([xml](Get-Content "$bundle\PackageContents.xml" -Raw)).ApplicationPa
 $zip = "$out\civil3d-plugin-$version.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $bundle, "$out\install.ps1" -DestinationPath $zip
-"$zip  SHA256 $((Get-FileHash $zip).Hash)"
+$hash = (Get-FileHash $zip).Hash
+$setup = "$root\scripts\installer\Urban-Cad-Setup.cmd"
+$text = [IO.File]::ReadAllText($setup) -replace "(?m)^(\`$PluginSha = ')[0-9a-f]{64}", "`${1}$($hash.ToLower())"
+[IO.File]::WriteAllText($setup, $text, (New-Object Text.UTF8Encoding $false))
+"$zip  SHA256 $hash"

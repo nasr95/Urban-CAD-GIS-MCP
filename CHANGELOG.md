@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Installation with one message to an assistant (README). It runs `Urban-Cad-Setup.cmd /quiet`, which installs the
+  server, the Civil 3D plugin and the Blender add-on for the releases it finds, and connects Claude Desktop, Codex and
+  Claude Code. It needs no Git, uv or administrator rights, checks the SHA256 of uv and the plugin, and starts the
+  server once to be sure that it answers. A double click opens the same thing as a window.
+
+### Fixed
+
+- With several AutoCAD releases installed and no `CAD_VERSION`, the server attaches to the one that is open. It looked
+  for a single release only, the one Windows has registered as the default, and could start that one instead.
+
 ### Changed
 
 - The texts every client loads are shorter again: naming the Blender tools had put the search tool 5 tokens over its

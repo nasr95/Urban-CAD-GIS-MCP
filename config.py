@@ -42,6 +42,19 @@ def parse_cad_version(raw: str | None) -> str | None:
     return f"{DEFAULT_CAD_PROGID}.{CAD_VERSION_NUMBERS[year]}"
 
 
+def running_progids(progid: str) -> tuple[str, ...]:
+    """The ProgIDs to look for a running AutoCAD under, in order.
+
+    ``AutoCAD.Application`` names one release only, the one Windows has it registered to, so on a PC with several the
+    open one may be another. The default is therefore followed by every release, newest first; a chosen ProgID or
+    ``CAD_VERSION`` stays alone.
+    """
+    if progid != DEFAULT_CAD_PROGID:
+        return (progid,)
+    numbers = reversed(CAD_VERSION_NUMBERS.values())
+    return (progid, *(f"{DEFAULT_CAD_PROGID}.{number}" for number in numbers))
+
+
 #: Default ``MAX_DXF_BYTES``: 512 MB.
 DEFAULT_MAX_DXF_BYTES = 512 * 1024 * 1024
 

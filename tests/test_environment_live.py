@@ -506,15 +506,17 @@ async def test_com_launch_attaches_first_and_dispatches_otherwise(com_backend, m
         "progid": config.settings.cad_progid,
         "backend": "com",
     }
+    # Every release is looked for before one is started, once and last.
+    looked = config.running_progids(config.settings.cad_progid)
     assert calls == [
-        f"GetActiveObject:{config.settings.cad_progid}",
+        *(f"GetActiveObject:{progid}" for progid in looked),
         f"Dispatch:{config.settings.cad_progid}",
     ]
     assert app.Visible is True and module._COM_STATE["app"] is app
 
     again = await backend.system_launch()
     assert again["launched"] is False and again["attached"] is True
-    assert len(calls) == 2, "an app already cached is attached, not re-dispatched"
+    assert len(calls) == len(looked) + 1, "an app already cached is attached, not re-dispatched"
 
 
 async def test_com_launch_opens_a_validated_path(com_backend, monkeypatch, tmp_path):
