@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The question before the first change to a drawing names the assistant that asks (Claude Code, Codex or any other). It
+  always said Claude. The permission is for that assistant only; before, a yes to one let the others edit too.
+  `MCPALLOW` still allows any assistant.
+
 ## [0.0.8] - 2026-12-27
 
 ### Fixed

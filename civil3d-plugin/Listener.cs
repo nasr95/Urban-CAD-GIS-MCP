@@ -83,7 +83,7 @@ namespace Civil3DMcp
                         writer.WriteLine(Refusal(id,
                             "Missing or wrong token. The MCP server reads it from " + Security.TokenFile(_port)
                             + ", which Civil 3D writes when the plugin starts. Make sure the MCP server and the plugin come "
-                            + "from the same version (run the installer again), then restart Claude."));
+                            + "from the same version (run the installer again), then restart the assistant."));
                         return;
                     }
                     JsonObject reply;
@@ -107,10 +107,11 @@ namespace Civil3DMcp
                             var expectDoc = req["expect_doc"] as JsonObject;
                             bool dryRun = false;
                             try { dryRun = req["dry_run"]?.GetValue<bool>() == true; } catch { }
+                            var assistant = Security.ClientName(req["client"]?.ToString());
                             // Everything that touches the drawing runs on the main thread.
                             reply = Nodal.AcadMcp.Addin.NodalHost.Owns(tool)
-                                ? Nodal.AcadMcp.Addin.NodalHost.Execute(tool, args, expectDoc, dryRun)
-                                : MainThread.Run(() => Router.Execute(tool, args, expectDoc, dryRun));
+                                ? Nodal.AcadMcp.Addin.NodalHost.Execute(tool, args, expectDoc, dryRun, assistant)
+                                : MainThread.Run(() => Router.Execute(tool, args, expectDoc, dryRun, assistant));
                         }
                         catch (Exception ex)
                         {

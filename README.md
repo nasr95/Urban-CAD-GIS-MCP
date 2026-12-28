@@ -292,7 +292,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
 
 ## الأمانة وأمان الاستخدام
 
-- يسألك Civil 3D مرة واحدة قبل أول تعديل على كل رسم، ويمكن سحب الإذن بالأمر `MCPREVOKE`.
+- يسألك Civil 3D مرة واحدة قبل أول تعديل على كل رسم، باسم المساعد الذي يطلب التعديل، والموافقة له وحده. ويمكن سحب الإذن بالأمر `MCPREVOKE`.
 - إذا انتقلت إلى رسم آخر أثناء العمل توقفت أدوات الإضافة عن التعديل حتى تؤكد الرسم المقصود.
 - الاتصال داخل جهازك فقط، وبرمز سري خاص بحسابك.
 - الأدوات التي تشغل أي كود أو أمر دون قيد في مشروع Nodal لم نضفها.
@@ -524,7 +524,7 @@ The numbers in the skills are guidance. The project's code and the authority's r
 
 ## Safety
 
-- Civil 3D asks you once before the first change to each drawing. `MCPREVOKE` takes the permission back.
+- Civil 3D asks you once before the first change to each drawing. It names the assistant that asks, and your yes is for that one only. `MCPREVOKE` takes the permission back.
 - If you switch to another drawing during the work, the plugin tools stop editing until you confirm the drawing.
 - The connection stays on your computer and uses a private token.
 - The unrestricted code and command tools of the Nodal project are left out.

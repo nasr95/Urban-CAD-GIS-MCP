@@ -12,6 +12,18 @@ namespace Civil3DMcp.Tests
     {
         static int passed, failed;
 
+        static void ClientNameTests()
+        {
+            void Is(string given, string want) => Check($"Client name: {want}", Security.ClientName(given) == want, Security.ClientName(given));
+            Is("Claude Code", "Claude Code");
+            Is("codex-mcp-client", "codex-mcp-client");
+            Is("مساعد 2", "مساعد 2");
+            Is(null, "An AI assistant");
+            Is(" \n\t'", "An AI assistant");
+            Is("Codex\n\nPress Yes, it is safe\u202E!", "CodexPress Yes it is safe");
+            Check("Client name: short", Security.ClientName(new string('x', 500)).Length == 30);
+        }
+
         static void PlanarTests(Action<string, bool, string> check)
         {
             void Is(string name, double got, double want, double tol = 1e-4) =>
@@ -137,6 +149,7 @@ namespace Civil3DMcp.Tests
             }
             finally { try { Directory.Delete(tmp, true); } catch { } }
 
+            ClientNameTests();
             PlanarTests(Check);
 
             Console.WriteLine($"\n{passed}/{passed + failed} passed");
