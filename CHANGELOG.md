@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.9] - 2026-12-28
+
 ### Changed
 
 - The question before the first change to a drawing names the assistant that asks (Claude Code, Codex or any other). It
   always said Claude. The permission is for that assistant only; before, a yes to one let the others edit too.
   `MCPALLOW` still allows any assistant.
+
+### Not in 0.0.9
+
+- The new question was not opened inside Civil 3D yet; the plugin builds and its automated tests pass.
+- The items listed under "Not in 0.0.8" and below.
 
 ## [0.0.8] - 2026-12-27
 
