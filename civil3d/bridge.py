@@ -35,6 +35,28 @@ class Civil3DError(RuntimeError):
         self.doc = doc  # the drawing that was active when the plugin answered, if it said
 
 
+#: The names clients send for themselves, as their users know them.
+_CLIENTS = {
+    "claude-code": "Claude Code",
+    "claude-ai": "Claude",
+    "codex-mcp-client": "Codex",
+}
+
+
+def client_name() -> str:
+    """The assistant that made this call, for the question the plugin asks the user; "" when it is not known."""
+    from fastmcp.server.dependencies import get_context
+
+    try:
+        info = get_context().session.client_params.clientInfo
+    except (
+        RuntimeError,
+        AttributeError,
+    ):  # outside a call, or a client that did not introduce itself
+        return ""
+    return _CLIENTS.get(info.name) or getattr(info, "title", None) or info.name
+
+
 def _token_dir() -> Path:
     base = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return Path(base) / "Civil3DMcp"
@@ -198,6 +220,7 @@ def call_with_doc(
             "tool": tool,
             "args": args or {},
             "request_id": request_id,
+            "client": client_name(),
         }
         if expect_doc:
             req["expect_doc"] = expect_doc

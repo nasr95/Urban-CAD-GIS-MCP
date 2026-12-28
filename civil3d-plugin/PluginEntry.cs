@@ -59,21 +59,21 @@ namespace Civil3DMcp
         {
             var doc = Application.DocumentManager.MdiActiveDocument;
             string edit = !EditPermission.Enabled ? "editing never asks (CIVIL3D_MCP_ASK=0)"
-                : doc != null && EditPermission.IsGranted(doc) ? "Claude may edit this drawing"
-                : "Claude asks before its first change to this drawing";
+                : doc != null && EditPermission.GrantedTo(doc) is { } names ? $"{names} may edit this drawing"
+                : "an assistant asks before its first change to this drawing";
             PluginEntry.Say($"\n[Civil3D MCP] {(PluginEntry.Server?.Running == true ? "RUNNING" : "STOPPED")} on port "
                             + $"{PluginEntry.Port}, {Router.Count + Nodal.AcadMcp.Addin.NodalHost.Count} tools. {edit}. Audit log: {Audit.LogFile}\n");
         }
 
-        /// <summary>Let Claude edit the active drawing without asking (until it closes or MCPREVOKE).</summary>
+        /// <summary>Let any assistant edit the active drawing without asking (until it closes or MCPREVOKE).</summary>
         [CommandMethod("MCPALLOW")]
         public void Allow()
         {
             var doc = Application.DocumentManager.MdiActiveDocument;
             if (doc == null) return;
-            EditPermission.Grant(doc);
+            EditPermission.GrantAnyone(doc);
             Audit.Permission(doc, "MCPALLOW", true);
-            PluginEntry.Say($"\n[Civil3D MCP] Claude may now edit '{DocIds.Name(doc)}' until you close it or type MCPREVOKE.\n");
+            PluginEntry.Say($"\n[Civil3D MCP] Any assistant may now edit '{DocIds.Name(doc)}' until you close it or type MCPREVOKE.\n");
         }
 
         /// <summary>Take back every edit permission given in this Civil 3D session.</summary>
@@ -82,7 +82,7 @@ namespace Civil3DMcp
         {
             int n = EditPermission.RevokeAll();
             Audit.Permission(Application.DocumentManager.MdiActiveDocument, "MCPREVOKE", false);
-            PluginEntry.Say($"\n[Civil3D MCP] Edit permission taken back ({n} drawing(s)). Claude will ask again before changing anything.\n");
+            PluginEntry.Say($"\n[Civil3D MCP] Edit permission taken back ({n} drawing(s)). Assistants will ask again before changing anything.\n");
         }
 
         [CommandMethod("MCPSTOP")]

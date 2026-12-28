@@ -40,6 +40,16 @@ namespace Civil3DMcp
             Token.Length > 0 && given != null &&
             CryptographicOperations.FixedTimeEquals(Encoding.ASCII.GetBytes(given), Encoding.ASCII.GetBytes(Token));
 
+        /// <summary>The assistant's name as the user reads it. The client reports it itself, so it is only a label:
+        /// one short line of plain characters, or it could write its own text into the question.</summary>
+        public static string ClientName(string given)
+        {
+            var plain = new string((given ?? "").Where(c => char.IsLetterOrDigit(c) || " .-_".Contains(c)).ToArray());
+            plain = string.Join(" ", plain.Split(' ', StringSplitOptions.RemoveEmptyEntries));
+            if (plain.Length > 30) plain = plain.Substring(0, 30).TrimEnd();
+            return plain.Any(char.IsLetterOrDigit) ? plain : "An AI assistant";
+        }
+
         // Commands that start programs or load code (most are external commands from acad.pgp), lower Civil 3D's
         // own code-loading security, or close Civil 3D.
         static readonly HashSet<string> BlockedCommands = new(StringComparer.OrdinalIgnoreCase)

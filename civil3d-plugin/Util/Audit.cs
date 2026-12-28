@@ -7,7 +7,7 @@ using Autodesk.AutoCAD.ApplicationServices;
 namespace Civil3DMcp
 {
     /// <summary>
-    /// A plain-text record of every change Claude makes, every refusal and every permission answer, in
+    /// A plain-text record of every change an assistant makes, every refusal and every permission answer, in
     /// %LOCALAPPDATA%\Civil3DMcp\audit.log (only this Windows user can read it). One line per event:
     /// time | drawing | tool | outcome | what changed | arguments (shortened). Rolled over at 5 MB.
     /// </summary>
@@ -27,8 +27,8 @@ namespace Civil3DMcp
             Write(d, tool, outcome, changes, ArgsText(args));
         }
 
-        public static void Permission(Document d, string tool, bool yes) =>
-            Write(d, tool, yes ? "permission: user said Yes" : "permission: user said No", "", "");
+        public static void Permission(Document d, string tool, bool yes, string client = null) =>
+            Write(d, tool, $"permission: user said {(yes ? "Yes" : "No")}{(client == null ? "" : " to " + client)}", "", "");
 
         static string ArgsText(JsonObject args)
         {

@@ -44,9 +44,9 @@ namespace Civil3DMcp
         /// expectDoc ({id, name}) is the drawing Claude last looked at; when it is given and another drawing is
         /// active, the tool is refused before it runs (see DocIds). dryRun runs the tool, reports what it would add,
         /// change and delete (see ChangeLog), then rolls everything back.</summary>
-        public static JsonObject Execute(string tool, JsonObject args, JsonObject expectDoc = null, bool dryRun = false)
+        public static JsonObject Execute(string tool, JsonObject args, JsonObject expectDoc, bool dryRun, string client)
         {
-            var reply = Run(tool, args, expectDoc, dryRun);
+            var reply = Run(tool, args, expectDoc, dryRun, client);
             try
             {
                 var active = Application.DocumentManager.MdiActiveDocument;
@@ -59,7 +59,7 @@ namespace Civil3DMcp
             return reply;
         }
 
-        private static JsonObject Run(string tool, JsonObject args, JsonObject expectDoc, bool dryRun)
+        private static JsonObject Run(string tool, JsonObject args, JsonObject expectDoc, bool dryRun, string client)
         {
             if (dryRun && (tool == "system.ping" || tool == "system.list_tools"))
                 return Fail($"{tool} can't be previewed; it only reads.");
@@ -69,9 +69,9 @@ namespace Civil3DMcp
                 // (an older plugin would ignore dry_run and run the tool for real).
                 return Ok(new
                 {
-                    pong = true, tools = Count + Nodal.AcadMcp.Addin.NodalHost.Count, version = "0.0.8", port = PluginEntry.Port, pid = Environment.ProcessId,
+                    pong = true, tools = Count + Nodal.AcadMcp.Addin.NodalHost.Count, version = "0.0.9", port = PluginEntry.Port, pid = Environment.ProcessId,
                     features = new[] { "drawing_lock", "preview", "request_id", "edit_permission", "image", "nodal" },
-                    edit_permission = EditPermission.Enabled ? "asks once per drawing" : "off (CIVIL3D_MCP_ASK=0)"
+                    edit_permission = EditPermission.Enabled ? "asks once per drawing and assistant" : "off (CIVIL3D_MCP_ASK=0)"
                 });
             if (tool == "system.list_tools")
                 return Ok(Tools.Keys.OrderBy(k => k).ToList());
@@ -119,7 +119,7 @@ namespace Civil3DMcp
             // The first change to each drawing asks the user in Civil 3D (EditPermission); reads and previews don't.
             if (!dryRun && !entry.ro)
             {
-                var denied = EditPermission.Check(doc, tool);
+                var denied = EditPermission.Check(doc, tool, client);
                 if (denied != null) return Fail(denied);
             }
             bool committed = false, ok = false;

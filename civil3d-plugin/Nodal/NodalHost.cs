@@ -60,7 +60,7 @@ namespace Nodal.AcadMcp.Addin
         internal static bool Owns(string? tool) => tool != null && tool.StartsWith(Prefix, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Called on a listener thread: the Nodal tools go to the main thread by themselves.</summary>
-        internal static JsonObject Execute(string tool, JsonObject args, JsonObject? expectDoc, bool dryRun)
+        internal static JsonObject Execute(string tool, JsonObject args, JsonObject? expectDoc, bool dryRun, string client)
         {
             var name = tool.Substring(Prefix.Length);
             if (name.Equals("_catalog", StringComparison.OrdinalIgnoreCase)) return Catalog();
@@ -73,11 +73,11 @@ namespace Nodal.AcadMcp.Addin
 
             bool rescue = Rescue.Contains(name);
             if (rescue && DialogWatch.Blocking() is { Title: Civil3DMcp.EditPermission.Caption })
-                return Fail("Editing not allowed: the open dialog is the question whether Claude may edit this drawing. "
+                return Fail("Editing not allowed: the open dialog is the question whether you may edit this drawing. "
                             + "Only the user can answer it.");
             if (!rescue)
             {
-                var refusal = Civil3DMcp.MainThread.Run(() => Preflight(tool, desc.Mutating, expectDoc));
+                var refusal = Civil3DMcp.MainThread.Run(() => Preflight(tool, desc.Mutating, expectDoc, client));
                 if (refusal != null) return refusal;
             }
 
@@ -94,7 +94,7 @@ namespace Nodal.AcadMcp.Addin
             catch (InvalidOperationException) { return reply; }      // a dialog the tool opened: its own reply still counts
         }
 
-        private static JsonObject? Preflight(string tool, bool mutating, JsonObject? expectDoc)
+        private static JsonObject? Preflight(string tool, bool mutating, JsonObject? expectDoc, string client)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return mutating ? Fail("No drawing is open in AutoCAD.") : null;
@@ -105,7 +105,7 @@ namespace Nodal.AcadMcp.Addin
                 refusal = !string.IsNullOrEmpty(active)
                     ? $"Civil 3D is busy: the {active} command is running. Nothing was changed. Finish it or press Esc, "
                       + "or cancel it with acad_cancel_command, then try again."
-                    : Civil3DMcp.EditPermission.Check(doc, tool);
+                    : Civil3DMcp.EditPermission.Check(doc, tool, client);
             }
             if (refusal == null) return null;
             var reply = Fail(refusal);
