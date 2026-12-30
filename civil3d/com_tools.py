@@ -55,6 +55,12 @@ def com_version(acad_version: str) -> str:
     return version
 
 
+def _com_reason(exc: Exception) -> str:
+    """What the application said: a com_error's description, else the exception's text."""
+    info = exc.args[2] if len(exc.args) > 2 else None
+    return str(info[2]) if isinstance(info, tuple) and len(info) > 2 and info[2] else str(exc)
+
+
 class Civil:
     """Civil 3D's side of the bound drawing. Made and used on the COM thread only."""
 
@@ -66,10 +72,14 @@ class Civil:
             active = civil.ActiveDocument
             self.db = active.Database
         except Exception as exc:
-            raise RuntimeError(
-                "Civil 3D did not answer. These tools need Civil 3D, not plain AutoCAD "
-                f"(asked for AeccXUiLand.AeccApplication.{self.version}: {exc})"
-            ) from exc
+            # ``from None``: the error envelope shows the deepest cause, and a com_error
+            # there put its bare HRESULT tuple on the wire instead of this sentence.
+            raise UnsupportedCapabilityError(
+                "civil3d",
+                "Civil 3D did not answer. These tools need Civil 3D, not plain AutoCAD: open "
+                "the drawing in Civil 3D (c3d_app_launch starts it). "
+                f"Asked for AeccXUiLand.AeccApplication.{self.version}: {_com_reason(exc)}",
+            ) from None
         if active.FullName != doc.FullName or active.Name != doc.Name:
             raise RuntimeError("Civil 3D's active drawing is not the drawing of this session")
 

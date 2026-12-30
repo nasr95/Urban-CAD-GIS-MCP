@@ -12,6 +12,7 @@ import pytest
 from fastmcp import Client, FastMCP
 
 from civil3d import com_tools as ct
+from engineering import errors
 
 
 @pytest.mark.parametrize(
@@ -174,10 +175,22 @@ def test_a_missing_name_says_what_there_is(civil):
 
 def test_plain_autocad_is_told_apart():
     def refuse(progid):
-        raise OSError("Problem in loading application")
+        # a pywin32 com_error as plain AutoCAD 2027 raises it
+        raise OSError(
+            -2147352567,
+            "Exception occurred.",
+            (0, "AutoCAD", "Problem in loading application", "OLE_ERR.CHM", -2145320882, 0),
+            None,
+        )
 
-    with pytest.raises(RuntimeError, match="need Civil 3D, not plain AutoCAD"):
+    with pytest.raises(RuntimeError, match="need Civil 3D, not plain AutoCAD") as raised:
         ct.Civil(NS(Version="26.0s", GetInterfaceObject=refuse), NS())
+
+    # the error envelope shows the deepest cause, so the sentence must have none under it
+    assert raised.value.__cause__ is None
+    row = errors.classify(raised.value)
+    assert errors.describe(row["kind"]).category == "dependency"
+    assert "(-2147" not in str(raised.value)
 
 
 def test_another_active_drawing_is_refused():
