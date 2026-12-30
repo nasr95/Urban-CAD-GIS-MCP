@@ -13,6 +13,8 @@
 الـ MCP أداة مساعدة فقط لكل مهندس ومخطط وأي حد بيستخدم الكاد عمومًا، تسهل عليه الأوامر والتعديلات وتختصر الأعمال المتكررة،
 وذلك عملًا بقول الله تعالى: ﴿وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ﴾، واتباعًا لسنة الحبيب المصطفى: «من دلَّ على خيرٍ فله مثلُ أجرِ فاعلِه».
 
+**انتقل إلى:** [التركيب برسالة واحدة](#التركيب-برسالة-واحدة) · [الفيديو](#من-أول-كروكي-وإسكتش-لحد-آخر-تفصيلة) · [ماذا تقدم الأداة](#ماذا-تقدم-الأداة) · [أمثلة على الطلبات](#أمثلة-على-الطلبات) · [ما تم اختباره](#ما-تم-اختباره-وما-لم-يكتمل) · [English](#in-english)
+
 > **توضيح للأمانة:** لم تُبنَ هذه الأداة من الصفر. تم بناؤها وفقًا لأدوات وخوادم MCP موجودة أصلًا ومفتوحة المصدر، وهي [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP) و[Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP) و[Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp) و[MCP for Blender](https://github.com/ahujasid/mcp-for-blender) في إصداره 2.3.4 المرخص MIT. وعملنا فيها هو المقارنة بينها ودمجها في أداة واحدة، والبحث بالعربية، وتوحيد الحماية والتركيب.
 
 ## ارسم المخطط مرة واحدة، واستخدمه في كل برنامج
@@ -31,13 +33,57 @@
 
 **السلسلة كلها في طلب واحد:** «راجع إغلاق القطع في الرسم، وانقله إلى ArcGIS بنظام KSA-GRF17 UTM 37N، ولوّن القطع حسب الاستعمال، واعمل خريطة A3 وصدّرها PDF، ثم انقل المخطط نفسه إلى Blender واعمل رندر».
 
-| ما يميزها | كيف |
+> **الإصدار: ألفا 0.1.0.** اسم جديد (كان Urban Cad_Civil3D MCP)، وربط مباشر مع ArcGIS Pro، ولوحة تتابع المساعد داخل Civil 3D، وفحص اللوحات قبل الطباعة. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+
+## أنت تقود، والأداة تنفذ
+
+| | الميزة | ماذا تعني لك |
+|:---:|---|---|
+| ✋ | **القرار لك** | قبل أول تعديل يسألك البرنامج وينتظر موافقتك، ويذكر اسم المساعد الذي يطلب. هذا في أدوات إضافة Civil 3D وأدوات ArcGIS Pro |
+| 📋 | **كل خطوة أمامك** | لوحة داخل Civil 3D تعرض الخطوة الجارية ونسبة الإنجاز، وإذا فشلت خطوة تذكر السبب |
+| ✅ | **مراجعة قبل التسليم** | تتوقف وتنبهك إذا وجدت قطعة غير مغلقة، أو إحداثيات خارج النطاق، أو لوحة تقطعها حافة الورقة |
+| 🔁 | **عدّل وأكمل من مكانك** | عدّل الرسم ثم جدّد المخطط في ArcGIS Pro أو Blender، وتبقى ألوانك وخاماتك وبياناتك كما هي |
+| 🔒 | **على جهازك** | الاتصال بين الأداة وبرامجك داخل جهازك فقط، ومحمي برمز سري |
+
+## التركيب برسالة واحدة
+
+لتثبيت الأداة تلقائيًا على Windows، انسخ الرسالة التالية وأرسلها إلى Claude Code أو Codex على جهازك:
+
+```text
+ركّب لي Urban CAD-GIS MCP تلقائيًا، ونفّذ جميع الخطوات بنفسك. أوافق على تنزيل الأداة وتثبيتها.
+استخدم الرابط التالي، وأضف الـ MCP والإضافات اللازمة:
+https://github.com/nasr95/Urban-CAD-GIS-MCP
+```
+
+بعد انتهاء التركيب أعد تشغيل المساعد، وافتح رسمًا تجريبيًا، واكتب: «اعرض ملخص الرسم المفتوح».
+
+<details>
+<summary>خطوات المساعد (يقرؤها وينفذها وحده)</summary>
+
+1. نزّل [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) في مجلد مؤقت، وشغّله من PowerShell وانتظر حتى 15 دقيقة: `& .\Urban-Cad-Setup.cmd /quiet`
+2. لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، ولا تغلق أي برنامج مفتوح.
+3. الرمز 0: تم. الرمز 2: اطلب من المستخدم إغلاق البرامج المذكورة ثم شغّله مرة ثانية. الرمز 1: اقرأ ملف التفاصيل المذكور، واشرح الخطوة الناقصة وحلها.
+4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم المطبوع إلى إعدادات MCP عندك، ومعه `DISCOVERY_MODE=search`، واحتفظ بالإعدادات الموجودة.
+5. لخّص ما تم، ثم اطلب من المستخدم إعادة تشغيل المساعد.
+
+</details>
+
+<details>
+<summary>ماذا يركّب على جهازك؟</summary>
+
+| ما يجده على الجهاز | ما يركّبه |
 |---|---|
-| ✋ **أنت صاحب القرار** | قبل أول تعديل بأدوات إضافة Civil 3D أو بأدوات ArcGIS Pro يسألك البرنامج، باسم المساعد الذي يطلبه |
-| |  **ترى ما يحدث** | لوحة داخل Civil 3D تعرض الخطوة الجارية ونسبتها وما فشل وسببه | |
-| 🔎 **تراجع قبل أن تسلّم** | تتوقف عند قطعة غير مغلقة أو إحداثيات خارج النطاق أو لوحة تقطعها حافة الورقة |
-| 🔁 **عدّل ولا تبدأ من جديد** | جدّد المخطط في ArcGIS Pro أو Blender بعد تعديل الرسم، وتبقى ألوانك وخاماتك وبياناتك |
-| 🔒 **على جهازك** | الاتصال بين الأداة والبرامج داخل جهازك فقط وبرمز سري |
+| أي إصدار من AutoCAD أو Civil 3D من 2013 إلى 2027 | الأداة نفسها، وتتصل بالإصدار المفتوح |
+| Civil 3D 2026 أو 2027 | إضافة Civil 3D |
+| Blender 4.2 أو أحدث | إضافة Blender داخل كل إصدار موجود، مفعّلة |
+| ArcGIS Pro 3.3 أو أحدث | إضافة ArcGIS Pro. تظهر بعد إعادة فتح البرنامج |
+| Claude Desktop أو Claude Code أو Codex | الربط بالأداة، بعد حفظ نسخة من إعدادات Claude Desktop و Codex |
+
+لا يحتاج إلى Git أو uv أو صلاحيات مدير الجهاز. وإذا بدأ من داخل Claude Desktop فقد تظهر نافذة سوداء حتى ينتهي، لأنه يعيد تشغيل نفسه خارج مجلدات التطبيق الخاصة حتى ترى البرامج الإضافات.
+
+</details>
+
+وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
 
 ## من أول كروكي وإسكتش لحد آخر تفصيلة
 
@@ -57,11 +103,9 @@
 
 للأمانة: إحداثيات التخطيط حُسبت بكود Python كتبه Claude، ثم رُسمت بالأداة في 223 نداء زمنها 195 ثانية. سرعة العرض معدلة للشرح، والمشهد ثلاثي الأبعاد إظهار في Blender من إحداثيات الرسم نفسها. [الفيديو كاملًا بجودة عالية، 2:37 دقيقة](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
-**الإصدار: ألفا 0.1.0.** اسم جديد (كان Urban Cad_Civil3D MCP)، وربط مباشر مع ArcGIS Pro، ولوحة تتابع المساعد داخل Civil 3D، وفحص اللوحات قبل الطباعة. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
-
 </div>
 
-**In English**
+# In English
 
 Assalamu alaikum wa rahmatullahi wa barakatuh,
 
@@ -72,6 +116,8 @@ Ask the AI for what you want on your project, whether it is a plan, a land subdi
 An MCP is only a helping tool for every engineer, planner and CAD user. It makes commands and edits easier and shortens repeated work. We share it following the words of Allah: "Cooperate in righteousness and piety" (Quran 5:2), and the Sunnah of our beloved Prophet: "Whoever guides someone to good will have a reward like the one who does it" (Sahih Muslim).
 
 Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nasr95](https://github.com/nasr95)), by the grace and generosity of Allah.
+
+**Go to:** [Install with one message](#install-with-one-message) · [What it does](#what-it-does) · [Example requests](#example-requests) · [What was tested](#what-was-tested-and-what-is-not-complete) · [Contact](#contact)
 
 > **Please note:** this tool was not built from zero. It is built on existing open source MCP servers: [AutoCAD MCP Pro](https://github.com/U-C4N/Autocad-MCP), [Civil 3D MCP](https://github.com/ctrlxbruce/Autocad-Civil3D-MCP), [Nodal.AcadMcp](https://github.com/ed-fos/autocad-mcp) and [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) in its MIT release 2.3.4. Our work is comparing them, merging them into one tool, adding the Arabic search, and unifying the safety rules and the installation.
 
@@ -87,15 +133,26 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 | 📄 | **DXF files**<br>with no program at all | Review, editing and PDF output | "Review the file and list the duplicate lines before delivery" | File |
 | 🌍 | **QGIS** and any GIS | Plots, roads and buildings as layers with their data | "Review the plan and export it as a GeoPackage" | File |
 
-| What sets it apart | How |
-|---|---|
-| ✋ **You decide** | Before the first change with the Civil 3D plugin's tools or the ArcGIS Pro tools, the program asks you, naming the assistant that wants it |
-| 👁️ **You see what happens** | A panel in Civil 3D shows the step it is on, its progress, and what failed and why |
-| 🔎 **Checked before you deliver** | It stops at a plot that is not closed, coordinates outside the area, or a sheet the paper would cut |
-| 🔁 **Change it without starting over** | Renew the plan in ArcGIS Pro or Blender after a change in the drawing: your colours, materials and data stay |
-| 🔒 **On your computer** | The link between the tool and the programs stays on your computer, with a secret token |
+### You drive, the tool does the work
 
-**From the first sketch to the last detail.** The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake. The idea is Mohamed Nasrallah's, and Claude helped him carry it out and visualise it through this tool, in Civil 3D 2027 on a training site. AutoCAD tools drew the plan: streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school. Civil 3D tools then made the existing and the design surface on the same drawing. The first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill. Then comes the fine grading: profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm. The layout coordinates were computed with Python code written by Claude, then drawn through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation, and the 3D scene is a Blender visualisation of the same coordinates, made outside the tool, from a drone view of the whole site down to the levels at the entrance of one villa. [Full video in high quality, 2:37](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
+| | Feature | What it means for you |
+|:---:|---|---|
+| ✋ | **You decide** | Before the first change the program asks you, waits for your yes and names the assistant that is asking. This covers the Civil 3D plugin's tools and the ArcGIS Pro tools |
+| 📋 | **Every step in front of you** | A panel in Civil 3D shows the step it is on and its progress, and gives the reason when a step fails |
+| ✅ | **Checked before you deliver** | It stops and tells you about a plot that is not closed, coordinates outside the area, or a sheet the paper would cut |
+| 🔁 | **Change it and carry on** | Change the drawing, then renew the plan in ArcGIS Pro or Blender. Your colours, materials and data stay |
+| 🔒 | **On your computer** | The link between the tool and your programs stays on your computer, protected by a secret token |
+
+### From the first sketch to the last detail
+
+The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake. The idea is Mohamed Nasrallah's, and Claude helped him carry it out and visualise it through this tool, in Civil 3D 2027 on a training site.
+
+- **The plan, with AutoCAD tools:** streets, parks, 102 plots averaging 708.9 m², villas, apartment blocks, a mosque and a school.
+- **The grading, with Civil 3D tools:** the first design had 80,477 m³ of cut and 159,289 m³ of fill. Lowering it by 36 cm gave 114,861 m³ of cut and 114,869 m³ of fill.
+- **The fine grading:** profiles for 25 streets with longitudinal slopes from 0.31% to 2.18%, the entrance and finished floor level (FFL) of every villa, and a cross section from the road centreline to the building above the existing ground. Read back from the drawing, the levels at 43 street junctions agree within 0.1 mm.
+- **The 3D view, in Blender and outside the tool:** the same coordinates, from a drone view of the whole site down to the levels at the entrance of one villa.
+
+The layout coordinates were computed with Python code written by Claude, then drawn through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation. [Full video in high quality, 2:37](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
 **Version: Alpha 0.1.0.** A new name (it was Urban Cad_Civil3D MCP), a live link to ArcGIS Pro, a panel in Civil 3D that follows the assistant, and sheets checked before printing. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
@@ -171,42 +228,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 - نظام Windows 10 أو أحدث.
 - برنامج [uv](https://docs.astral.sh/uv/) وبرنامج [Git](https://git-scm.com/)، لمن يركّب خطوة بخطوة فقط. التركيب برسالة واحدة لا يحتاج إليهما.
 
-## التركيب برسالة واحدة
-
-لتثبيت الأداة تلقائيًا على Windows، انسخ الرسالة التالية وأرسلها إلى Claude Code أو Codex على جهازك:
-
-```text
-ركّب لي Urban CAD-GIS MCP تلقائيًا، ونفّذ جميع الخطوات بنفسك. أوافق على تنزيل الأداة وتثبيتها.
-استخدم الرابط التالي، وأضف الـ MCP والإضافات اللازمة:
-https://github.com/nasr95/Urban-CAD-GIS-MCP
-```
-
-بعد انتهاء التركيب أعد تشغيل المساعد، وافتح رسمًا تجريبيًا، واكتب: «اعرض ملخص الرسم المفتوح».
-
-<details>
-<summary>خطوات المساعد (يقرؤها وينفذها وحده)</summary>
-
-1. نزّل [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) في مجلد مؤقت، وشغّله من PowerShell وانتظر حتى 15 دقيقة: `& .\Urban-Cad-Setup.cmd /quiet`
-2. لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، ولا تغلق أي برنامج مفتوح.
-3. الرمز 0: تم. الرمز 2: اطلب من المستخدم إغلاق البرامج المذكورة ثم شغّله مرة ثانية. الرمز 1: اقرأ ملف التفاصيل المذكور، واشرح الخطوة الناقصة وحلها.
-4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم المطبوع إلى إعدادات MCP عندك، ومعه `DISCOVERY_MODE=search`، واحتفظ بالإعدادات الموجودة.
-5. لخّص ما تم، ثم اطلب من المستخدم إعادة تشغيل المساعد.
-
-</details>
-
-| ما يجده على الجهاز | ما يركّبه |
-|---|---|
-| أي إصدار من AutoCAD أو Civil 3D من 2013 إلى 2027 | الأداة نفسها، وتتصل بالإصدار المفتوح |
-| Civil 3D 2026 أو 2027 | إضافة Civil 3D |
-| Blender 4.2 أو أحدث | إضافة Blender داخل كل إصدار موجود، مفعّلة |
-| ArcGIS Pro 3.3 أو أحدث | إضافة ArcGIS Pro. تظهر بعد إعادة فتح البرنامج |
-| Claude Desktop أو Claude Code أو Codex | الربط بالأداة، بعد حفظ نسخة من إعدادات Claude Desktop و Codex |
-
-لا يحتاج إلى Git أو uv أو صلاحيات مدير الجهاز. وإذا بدأ من داخل Claude Desktop فقد تظهر نافذة سوداء حتى ينتهي، لأنه يعيد تشغيل نفسه خارج مجلدات التطبيق الخاصة حتى ترى البرامج الإضافات.
-
-وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
-
-### التحديثات
+## التحديثات
 
 - **يخبرك المساعد وحده:** تسأل الأداة GitHub مرة في اليوم عن إصدار جديد. وإذا وجدته يقول لك المساعد: «نصرالله حدّث الأداة إلى الإصدار كذا»، مع الجديد في نقاط سريعة.
 - **ويحدّثها بعد موافقتك:** ينزّل ملف التركيب من صفحة الإصدارات ويطابقه بالبصمة المسجلة على GitHub، ثم يحدّث الأداة والإضافات معًا. وإذا كان Civil 3D أو Blender مفتوحًا يطلب منك حفظ عملك وإغلاقه أولًا، ولا يغلقه بنفسه.
@@ -523,6 +545,9 @@ When it is done, restart the assistant, open a test drawing and ask for a summar
 
 </details>
 
+<details>
+<summary>What does it install?</summary>
+
 | Found on the computer | What it installs |
 |---|---|
 | Any AutoCAD or Civil 3D from 2013 to 2027 | The tool itself; it connects to the release that is open |
@@ -532,6 +557,8 @@ When it is done, restart the assistant, open a test drawing and ask for a summar
 | Claude Desktop, Claude Code or Codex | The connection, after keeping a copy of the Claude Desktop and Codex settings |
 
 It needs no Git, uv or administrator rights. Started from inside Claude Desktop, it may show a black window until it ends: it runs itself again outside the app's private folders, so that the programs can see the add-ons.
+
+</details>
 
 Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
 
