@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 import struct
+from importlib.util import find_spec
 
 import ezdxf
 import pytest
@@ -12,8 +13,11 @@ from backends.ezdxf_backend import EzdxfBackend
 from engineering.errors import InvalidArgsError
 from engineering.gis.export import export_gis
 
-pytest.importorskip("pyproj")
-pytestmark = pytest.mark.asyncio
+#: Collected everywhere, so the documented number of tests does not depend on the extras installed.
+pytestmark = [
+    pytest.mark.asyncio,
+    pytest.mark.skipif(find_spec("pyproj") is None, reason="needs the gis extra"),
+]
 
 X, Y, UTM37 = 565_000.0, 2_700_000.0, 32637
 

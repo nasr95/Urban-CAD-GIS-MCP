@@ -25,7 +25,7 @@
 | ⛰️ | **Civil 3D**<br>2026 و 2027 كاملًا، ومن 2013 للأساسيات | الأسطح والحفر والردم والمحاور والقطاعات والتسوية وتقسيم الأراضي | «قسّم الأرض إلى قطع 600 م²، ورقّمها، واحسب الحفر والردم» | مباشر |
 | 🗺️ | **ArcGIS Pro**<br>3.3 أو أحدث | استعمالات الأراضي وجداول البيانات والتحليل المكاني والخرائط | «انقل المخطط، ولوّن القطع حسب الاستعمال، واعمل خريطة A3» | مباشر |
 | 🧊 | **Blender**<br>4.2 أو أحدث | المباني بارتفاعاتها، والخامات والشمس والكاميرا والرندر | «ارفع الفيلات 8 متر، والشمس وقت العصر، واعمل رندر» | مباشر |
-| 🏛️ | **عناصر Architecture**<br>داخل Civil 3D 2026 و 2027 | الجدران والأبواب والشبابيك والأسقف والدرج | «ارسم جدران الدور الأرضي بسمك 20 سم وضع الأبواب» | مباشر |
+| 🏛️ | **عناصر Architecture**<br>داخل Civil 3D 2026 و 2027 | الأبواب والشبابيك والأسقف والواجهات الزجاجية، وقراءة الجدران والسلالم | «ضع أبوابًا وشبابيك في جدران الدور الأرضي، واعمل جدولًا بها» | مباشر |
 | 📄 | **ملفات DXF**<br>بدون أي برنامج | المراجعة والتعديل وإخراج PDF | «راجع الملف واذكر الخطوط المكررة قبل التسليم» | ملف |
 | 🌍 | **QGIS** وأي برنامج GIS | القطع والطرق والمباني طبقات ببياناتها | «راجع المخطط وصدّره GeoPackage» | ملف |
 
@@ -83,7 +83,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 | ⛰️ | **Civil 3D**<br>2026 and 2027 in full, the basics from 2013 | Surfaces, cut and fill, alignments, profiles, grading and land subdivision | "Divide the land into 600 m² plots, number them and work out the cut and fill" | Live |
 | 🗺️ | **ArcGIS Pro**<br>3.3 or later | Land use, attribute tables, spatial analysis and maps | "Bring the plan in, colour the plots by land use and make an A3 map" | Live |
 | 🧊 | **Blender**<br>4.2 or later | Buildings at their heights, materials, sun, camera and rendering | "Raise the villas to 8 m, set the afternoon sun and render" | Live |
-| 🏛️ | **Architecture objects**<br>inside Civil 3D 2026 and 2027 | Walls, doors, windows, roofs and stairs | "Draw the ground floor walls 20 cm thick and place the doors" | Live |
+| 🏛️ | **Architecture objects**<br>inside Civil 3D 2026 and 2027 | Doors, windows, roofs and curtain walls, and reading walls and stairs | "Place doors and windows in the ground floor walls and list them in a table" | Live |
 | 📄 | **DXF files**<br>with no program at all | Review, editing and PDF output | "Review the file and list the duplicate lines before delivery" | File |
 | 🌍 | **QGIS** and any GIS | Plots, roads and buildings as layers with their data | "Review the plan and export it as a GeoPackage" | File |
 
