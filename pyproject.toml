@@ -167,6 +167,7 @@ only-include = [
     "security_lisp.py",
     "policy.py",
     "http_guard.py",
+    "updates.py",
     "version.py",
     "backends",
     "engineering",

@@ -107,11 +107,11 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 ## ماذا تقدم الأداة
 
-كان العمل موزعًا على مشاريع مفتوحة المصدر، فجمعناها بفضل الله في خادم واحد، بمجموع 753 أداة:
+كان العمل موزعًا على مشاريع مفتوحة المصدر، فجمعناها بفضل الله في خادم واحد، بمجموع 754 أداة:
 
 | المجموعة | العدد | العمل |
 |---|---|---|
-| أدوات الأوتوكاد الأساسية | 263 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
+| أدوات الأوتوكاد الأساسية | 264 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
 | أدوات `civil_` | 18 | أساسيات Civil 3D دون تركيب الإضافة: الأسطح والحفر والردم والمحاور والقطاعات ونقاط الرفع |
 | أدوات `c3d_` | 256 | الأسطح والمحاور والقطاعات والشبكات والتسويات والمناسيب والتوقيع وتقسيم الأراضي والكميات |
 | أدوات `acad_` و`aca_` | 182 | المجسمات والبلوكات ومعالجة النوافذ المنبثقة، وعناصر AutoCAD Architecture من جدران وأبواب وشبابيك وأسقف |
@@ -159,7 +159,7 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 | الأدوات | البرنامج المطلوب |
 |---|---|
-| الأدوات الأساسية (263) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
+| الأدوات الأساسية (264) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
 | الأدوات الأساسية على ملفات DXF | لا يلزم أي برنامج |
 | أدوات `civil_` (18) | أي إصدار من Civil 3D من 2013 إلى 2027 |
 | أدوات `c3d_` و`acad_` و`aca_` (438) | Civil 3D إصدار 2026 أو 2027 |
@@ -205,6 +205,13 @@ https://github.com/nasr95/Urban-CAD-GIS-MCP
 لا يحتاج إلى Git أو uv أو صلاحيات مدير الجهاز. وإذا بدأ من داخل Claude Desktop فقد تظهر نافذة سوداء حتى ينتهي، لأنه يعيد تشغيل نفسه خارج مجلدات التطبيق الخاصة حتى ترى البرامج الإضافات.
 
 وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
+
+### التحديثات
+
+- **يخبرك المساعد وحده:** تسأل الأداة GitHub مرة في اليوم عن إصدار جديد. وإذا وجدته يقول لك المساعد: «نصرالله حدّث الأداة إلى الإصدار كذا»، مع الجديد في نقاط سريعة.
+- **ويحدّثها بعد موافقتك:** ينزّل ملف التركيب من صفحة الإصدارات ويطابقه بالبصمة المسجلة على GitHub، ثم يحدّث الأداة والإضافات معًا. وإذا كان Civil 3D أو Blender مفتوحًا يطلب منك حفظ عملك وإغلاقه أولًا، ولا يغلقه بنفسه.
+- **ولا يُرسل شيئًا عنك أو عن رسوماتك.** ولإيقاف السؤال اليومي ضع `UPDATE_CHECK=off` في إعدادات الأداة.
+- يعمل هذا من الإصدار 0.1.0. من عنده إصدار أقدم يرسل رسالة التركيب مرة واحدة.
 
 ## طريقة التركيب خطوة بخطوة
 
@@ -402,7 +409,7 @@ claude plugin install urban-cad-gis-mcp@urban-cad-gis
 
 | | AutoCAD MCP Pro 1.9 | Civil 3D MCP 1.5 | Nodal 0.3.3 | هذه الأداة |
 |---|---|---|---|---|
-| عدد الأدوات | 260 | 255 | 185 | 753 |
+| عدد الأدوات | 260 | 255 | 185 | 754 |
 | العمل على DXF دون أوتوكاد | نعم | لا | لا | نعم |
 | أدوات Civil 3D | لا | نعم | جزئيًا | نعم |
 | أدوات AutoCAD Architecture | لا | لا | نعم | نعم |
@@ -433,11 +440,11 @@ claude plugin install urban-cad-gis-mcp@urban-cad-gis
 
 ## What it does
 
-The work was spread over open source projects. They are brought together here in one server, with 753 tools:
+The work was spread over open source projects. They are brought together here in one server, with 754 tools:
 
 | Group | Tools | Work |
 |---|---|---|
-| AutoCAD core tools | 263 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
+| AutoCAD core tools | 264 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
 | `civil_` tools | 18 | Civil 3D basics without the plugin: surfaces, cut and fill, alignments, profiles and survey points |
 | `c3d_` tools | 256 | Surfaces, alignments, profiles, pipe networks, grading, levels, setting out, land subdivision and quantities |
 | `acad_` and `aca_` tools | 182 | Solids, blocks, dialog handling, and AutoCAD Architecture walls, doors, windows and roofs |
@@ -481,7 +488,7 @@ Ask for example: "Take the plan into Blender on the design surface, with the vil
 
 | Tools | Program needed |
 |---|---|
-| Core tools (263) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
+| Core tools (264) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
 | Core tools on DXF files | No CAD program |
 | `civil_` tools (18) | Any Civil 3D from 2013 to 2027 |
 | `c3d_`, `acad_` and `aca_` tools (438) | Civil 3D 2026 or 2027 |
@@ -527,6 +534,13 @@ When it is done, restart the assistant, open a test drawing and ask for a summar
 It needs no Git, uv or administrator rights. Started from inside Claude Desktop, it may show a black window until it ends: it runs itself again outside the app's private folders, so that the programs can see the add-ons.
 
 Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
+
+### Updates
+
+- **The assistant tells you by itself:** once a day the tool asks GitHub for a new release. When there is one, the assistant says that Nasrallah updated the tool, with what is new in short points.
+- **It updates after your yes:** it downloads the setup file from the releases page, compares it with the fingerprint GitHub lists, and updates the server and the add-ons together. If Civil 3D or Blender is open it asks you to save your work and close it first, and never closes it itself.
+- **Nothing about you or your drawings is sent.** `UPDATE_CHECK=off` in the tool's settings stops the daily question.
+- This works from 0.1.0 on. With an earlier version, send the installation message once.
 
 ## Installation step by step
 

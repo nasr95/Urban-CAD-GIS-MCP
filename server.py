@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import json
 import logging
 import math
@@ -35,6 +36,7 @@ from pydantic import Field
 import config
 import http_guard
 import policy
+import updates
 from backends.base import (
     LINEWEIGHT_HELP,
     LINEWEIGHT_LAYER_NOTE,
@@ -196,6 +198,7 @@ async def autocad_lifespan(server):
     # (backends/journal_store.py). It never fails startup: a refused folder or
     # an unusable file leaves it in memory, reported by system_status.state_store.
     operations = open_journal(is_read_only=_read_only_tool)
+    updates.start()
     # 1.8-04: saves a dead process left half done are resolved before any
     # call (backends/atomic_write.py); system_status reports them.
     save_recovery = _resolve_interrupted_saves()
@@ -930,6 +933,40 @@ def _backend_name_or_none(context) -> str | None:
         return None
 
 
+class UpdateNoticeMiddleware(Middleware):
+    """Put the news of a release beside a tool's answer, once a day (``updates.py``).
+
+    Outermost, so the journal keeps the answer without it. In both places: some clients give the model the structured
+    content only, others the text only.
+    """
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        outer = (
+            CURRENT_OPERATION.get() is None
+        )  # a batch step's answer is not what the assistant reads
+        result = await call_next(context)
+        tool = _effective_tool(
+            context.message.name, dict(getattr(context.message, "arguments", None) or {})
+        )
+        if not outer or tool == "system_update" or getattr(result, "is_error", False):
+            return result
+        try:
+            news = updates.notice()
+        except Exception as exc:  # news is never worth breaking an answer over
+            log.debug("No update notice: %s", exc)
+            return result
+        if news is None:
+            return result
+        from mcp.types import TextContent
+
+        text = json.dumps({"update_available": news}, ensure_ascii=False)
+        told = copy.copy(result)
+        told.content = [*result.content, TextContent(type="text", text=text)]
+        if isinstance(result.structured_content, dict):
+            told.structured_content = {**result.structured_content, "update_available": news}
+        return told
+
+
 class CapabilityRefusalMiddleware(Middleware):
     """Carry a typed capability refusal across the JSON-RPC boundary.
 
@@ -1183,6 +1220,7 @@ mcp = FastMCP(
     lifespan=autocad_lifespan,
 )
 
+mcp.add_middleware(UpdateNoticeMiddleware())
 mcp.add_middleware(ErrorHandlingMiddleware())
 mcp.add_middleware(AuditMiddleware())
 mcp.add_middleware(TimingMiddleware())
@@ -8283,7 +8321,7 @@ async def drawing_history(
 
 
 # ---------------------------------------------------------------------------
-# ── SECTION 11: System (8 tools) ────────────────────────────────────────────
+# ── SECTION 11: System (9 tools) ────────────────────────────────────────────
 # ---------------------------------------------------------------------------
 
 
@@ -8749,6 +8787,31 @@ async def system_about(ctx: Context = None) -> dict:
         },
     }
     return out
+
+
+@cad_tool(
+    summary="Look for a new release of this server and its add-ons, or install it.",
+    cost="destructive",
+)
+@mcp.tool(
+    annotations={
+        "title": "Update This Server",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "openWorldHint": True,
+    },
+    tags={"system"},
+)
+async def system_update(
+    install: Annotated[bool, "True only after the user said yes to updating"] = False,
+    ctx: Context = None,
+) -> dict:
+    """Without `install`: the newest release and its `news`, or how far a running update is.
+    With `install=true`: runs that release's setup file (server, add-ons, assistant settings).
+    `state`: `up_to_date`, `available`, `running`, `installed`, `close_first` (a program is
+    open, nothing changed), `incomplete`, `manual`. Follow `next`.
+    """
+    return await anyio.to_thread.run_sync(updates.install if install else updates.status)
 
 
 # ---------------------------------------------------------------------------
@@ -16478,6 +16541,7 @@ async def _guarded_run_async(transport=None, *args, **kwargs):
     if (transport in _HTTP_TRANSPORTS) or (kwargs.get("transport") in _HTTP_TRANSPORTS):
         host = _effective_http_host(kwargs)
         _validate_http_bind(host)
+        updates.here = False  # whoever is asking may be at another computer
         # 1.8-17: the request guard's Host check compares against this bind.
         http_guard.set_bind(host, _effective_http_port(kwargs))
     return await _orig_run_async(transport, *args, **kwargs)

@@ -6,7 +6,7 @@ RUN useradd --create-home --shell /bin/bash mcp
 
 COPY pyproject.toml README.md LICENSE NOTICE ./
 COPY third_party/ ./third_party/
-COPY server.py cli.py doctor.py config.py security.py security_lisp.py policy.py http_guard.py version.py ./
+COPY server.py cli.py doctor.py config.py security.py security_lisp.py policy.py http_guard.py updates.py version.py ./
 COPY backends/ ./backends/
 COPY engineering/ ./engineering/
 COPY discovery/ ./discovery/

@@ -12,6 +12,8 @@ os.environ["BLENDER_TOOLS"] = "off"
 os.environ["ARCGIS_TOOLS"] = "off"
 # No notices for the panel in Civil 3D: tests/civil3d/test_activity.py makes its own sender.
 os.environ["CIVIL3D_MCP_PANEL"] = "0"
+# No look for new releases, and no news beside an answer: tests/test_updates.py turns it on with its own folder.
+os.environ["UPDATE_CHECK"] = "off"
 
 from backends.ezdxf_backend import EzdxfBackend
 

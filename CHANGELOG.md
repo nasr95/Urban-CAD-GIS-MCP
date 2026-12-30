@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `drawing_export_gis`: the plan as GIS layers in a GeoPackage, with areas, perimeters, handles and plot numbers, on any
   projected EPSG system. It reviews the plan first and stops at open, crossing or overlapping plots and at coordinates
   outside the area of the system. It needs the new extra `gis` (pyproj).
+- News of a release, and the update itself. Once a day the server asks GitHub's public list of releases, sending nothing
+  about the user (`UPDATE_CHECK=off` stops it). The assistant gets the points of a newer release beside its next answer
+  and passes them on. `system_update` runs that release's setup file after the user's yes, when its SHA256 is the one
+  GitHub lists.
 - `layout_check`: what the paper cuts, texts on each other and viewports on each other.
 - The edit log of the plugin (`audit.log`) names the assistant of every change.
 
@@ -42,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Not in 0.1.0
 
 - The ArcGIS Pro add-in was tried inside ArcGIS Pro 3.7 only. It is built against the 3.3 libraries.
+- An update from one published release to the next was not run yet: this is the first release that can do it.
 - The panel was not looked at inside Civil 3D yet; its content was pictured outside it.
 - The items listed under "Not in 0.0.9" and below.
 

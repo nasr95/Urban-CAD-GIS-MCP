@@ -1224,6 +1224,10 @@
       "live": "unmeasured",
       "smokes": []
     },
+    "system_update": {
+      "live": "unmeasured",
+      "smokes": []
+    },
     "system_variable_describe": {
       "live": "unmeasured",
       "smokes": []

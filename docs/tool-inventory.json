@@ -3,7 +3,7 @@
   "schema_version": 3,
   "package_version": "0.1.0",
   "totals": {
-    "tools": 263,
+    "tools": 264,
     "resources": 13,
     "prompts": 5,
     "groups": 28
@@ -31,7 +31,7 @@
     "sheet": 11,
     "solids": 5,
     "styles": 10,
-    "system": 7,
+    "system": 8,
     "templates": 2,
     "transactions": 7,
     "understanding": 5,
@@ -6923,6 +6923,33 @@
       "annotations": {
         "title": "Server Status",
         "readOnlyHint": true
+      },
+      "evidence": {
+        "live": "unmeasured",
+        "smokes": []
+      }
+    },
+    {
+      "name": "system_update",
+      "group": "system",
+      "cost": "destructive",
+      "summary": "Look for a new release of this server and its add-ons, or install it.",
+      "acad": [],
+      "synonyms": [
+        "update this server",
+        "install the new version",
+        "is there a new release",
+        "what is new in this version",
+        "upgrade the plugin"
+      ],
+      "tags": [
+        "system"
+      ],
+      "annotations": {
+        "title": "Update This Server",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "openWorldHint": true
       },
       "evidence": {
         "live": "unmeasured",

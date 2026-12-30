@@ -2080,6 +2080,16 @@ TOOL_ALIASES: dict[str, ToolAliases] = {
             "save which layers are frozen",
         ),
     ),
+    "system_update": ToolAliases(
+        acad=(),
+        synonyms=(
+            "update this server",
+            "install the new version",
+            "is there a new release",
+            "what is new in this version",
+            "upgrade the plugin",
+        ),
+    ),
     "system_launch": ToolAliases(
         acad=(),
         synonyms=(

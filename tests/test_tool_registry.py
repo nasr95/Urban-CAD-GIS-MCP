@@ -654,7 +654,7 @@ async def test_tool_group_sizes_are_unchanged():
     261 tools.
 
     `drawing_export_gis` files under `drawing` beside it (12 -> 13), and
-    `layout_check` under `layouts` (12 -> 13): 263 tools.
+    `layout_check` under `layouts` (12 -> 13): 263 tools. `system_update` files under `system` (7 -> 8): 264.
     """
     sizes = {label: len(names) for label, names in (await server._tool_groups()).items()}
     assert sizes == {
@@ -680,11 +680,11 @@ async def test_tool_group_sizes_are_unchanged():
         "sheet": 11,
         "solids": 5,
         "styles": 10,
-        "system": 7,
+        "system": 8,  # + system_update
         "templates": 2,
         "transactions": 7,
         "understanding": 5,
         "validation": 1,
         "view": 4,
     }
-    assert sum(sizes.values()) == 263
+    assert sum(sizes.values()) == 264
