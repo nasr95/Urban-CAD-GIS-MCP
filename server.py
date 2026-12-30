@@ -2704,36 +2704,28 @@ async def drawing_export_blender(
 async def drawing_export_gis(
     epsg: Annotated[
         int,
-        "Coordinate system the drawing is drawn on, as an EPSG number: 32637 WGS 84 / UTM 37N, 9357 KSA-GRF17 / "
-        "UTM 37N. Ask the user; never guess it",
+        "EPSG number of the drawing's coordinate system (32637: WGS 84 / UTM 37N). Ask the user, never guess",
     ],
-    output: Annotated[
-        str | None, "The .gpkg file to write. Omit it to only review the plan"
-    ] = None,
+    output: Annotated[str | None, ".gpkg to write. Omit to only review the plan"] = None,
     layers: Annotated[
         dict[str, list[str]] | None,
-        "Layers of each class, * allowed: {'plot': ['PLOTS'], 'road': [...], 'building': [...], 'paving': [...], "
-        "'green': [...], 'water': [...], 'tree': [...]}. Omit to guess from the names",
+        "Layers of each class (plot, building, road, paving, green, water, tree), * allowed: {'plot': ['PLOTS']}. "
+        "Omit to guess from the names",
     ] = None,
     unit: Annotated[
         str | None, "Unit of the drawing (m, cm, mm, ft, in) when it does not state one"
     ] = None,
     ignore_problems: Annotated[
-        bool, "Write the file although the review found problems; only after the user agreed"
+        bool, "Write in spite of problems; only after the user agreed"
     ] = False,
     ctx: Context = None,
 ) -> dict:
-    """Write the open plan as GIS layers: plots, buildings, roads, paving, green, water and trees.
+    """Write the open plan as GIS layers in one GeoPackage: plots, buildings, roads, paving, green, water, trees.
 
-    One GeoPackage, which ArcGIS Pro and QGIS open as it is. Every feature keeps its handle and CAD layer, areas and
-    perimeters in metres, and plots and buildings the texts written inside them (`label`: the plot number). The
-    drawing is not changed.
-
-    The review comes first, and a problem stops the export: `not_closed` (a plot or building outline with a gap, with
-    its size), `crosses_itself`, `plots_overlap`. Coordinates outside the area of the system are refused. A wrong UTM
-    zone is not noticed by itself: tell the user the place `middle` names (latitude, longitude) and have it confirmed.
-    `layers_guessed` and `omitted` say what was taken for what and what was left out. Civil 3D parcel objects are not
-    outlines and are not read.
+    Features keep handle, CAD layer, area and perimeter (m), and plots and buildings the texts inside them (`label`).
+    The drawing is not changed. A problem stops the export: `not_closed`, `crosses_itself`, `plots_overlap`, or
+    coordinates outside the system's area. A wrong UTM zone goes unnoticed: have the user confirm the place `middle`
+    names. Civil 3D parcel objects are not read.
     """
     from engineering.gis.export import export_gis
 
@@ -2797,13 +2789,11 @@ async def layout_check(
     ] = None,
     ctx: Context = None,
 ) -> dict:
-    """Say whether a sheet is fit to print, and what is wrong where.
+    """Whether a sheet is fit to print, and what is wrong where.
 
-    Problems, which also stop `drawing_export_pdf` and `batch_plot`: `cut_by_the_paper` (reaches past an edge, by how
-    many mm), `text_over_text`, `viewports_overlap` (a small view wholly inside a larger one is a key map, not a
-    fault). Warnings stop nothing: `in_the_printer_margin`, `beside_the_paper`, `empty_sheet`. Layers that are off,
-    frozen or not plotted are left out. Text sizes are estimated from the font, slanted texts and what is inside a
-    block are not compared, and it does not judge the design: look at the sheet as well.
+    Problems, which also stop `drawing_export_pdf` and `batch_plot`: `cut_by_the_paper`, `text_over_text`,
+    `viewports_overlap` (a key map inside a larger view is fine). Warnings stop nothing. Text sizes are estimates, and
+    slanted texts and what is inside a block are not compared: look at the sheet as well.
     """
     reports = await _sheet_reports(_backend(ctx), None if layout is None else [layout])
     if layout is not None and not reports:
@@ -2824,14 +2814,13 @@ async def drawing_export_pdf(
         "natively incl. viewport content; ezdxf renders the layout's own entities.",
     ] = None,
     ignore_problems: Annotated[
-        bool, "Plot a layout `layout_check` finds problems on; only after the user agreed"
+        bool, "Plot in spite of `layout_check`; only after the user agreed"
     ] = False,
     ctx: Context = None,
 ) -> dict:
     """Export the current drawing (or a paper-space layout) to PDF.
 
-    A layout is checked first (`layout_check`), and nothing is written when the paper cuts something or texts or
-    viewports lie on each other: the refusal says what and where.
+    A layout with a `layout_check` problem is not plotted.
     """
     validated = validate_path(path, allow_write=True, kinds=KINDS_PDF)
     if layout and not ignore_problems:
@@ -8970,7 +8959,7 @@ async def titleblock_apply_iso_a3(
     company: Annotated[str, Field(default="Anka-Makine")] = "Anka-Makine",
     origin_x: Annotated[
         float | None,
-        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
     ] = None,
     origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
@@ -11560,7 +11549,7 @@ async def batch_plot(
         str, "File name per sheet; {drawing} and {layout} are substituted."
     ] = "{drawing}-{layout}.pdf",
     ignore_problems: Annotated[
-        bool, "Plot sheets `layout_check` finds problems on; only after the user agreed"
+        bool, "Plot in spite of `layout_check`; only after the user agreed"
     ] = False,
     ctx: Context = None,
 ) -> dict:
@@ -11571,8 +11560,7 @@ async def batch_plot(
     catalogue size it matches within 0.5 mm — so the sheet size is verified,
     never assumed. Model space is included only when named.
 
-    Every sheet is checked first (`layout_check`): one with a problem stops the
-    whole set, and the refusal names it.
+    One sheet with a `layout_check` problem stops the whole set.
 
     Refused before any file is written: a format other than pdf, an empty
     `layouts` list, a layout that does not exist, a `file_pattern` containing a
@@ -13460,7 +13448,7 @@ async def sheet_frame(
     ] = True,
     origin_x: Annotated[
         float | None,
-        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
     ] = None,
     origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
@@ -13543,7 +13531,7 @@ async def titleblock_apply(
     ] = False,
     origin_x: Annotated[
         float | None,
-        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
     ] = None,
     origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
