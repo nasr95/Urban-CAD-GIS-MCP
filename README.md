@@ -33,7 +33,7 @@
 
 **السلسلة كلها في طلب واحد:** «راجع إغلاق القطع في الرسم، وانقله إلى ArcGIS بنظام KSA-GRF17 UTM 37N، ولوّن القطع حسب الاستعمال، واعمل خريطة A3 وصدّرها PDF، ثم انقل المخطط نفسه إلى Blender واعمل رندر».
 
-> **الإصدار: ألفا 0.1.1.** إصلاحات: تشغيل Civil 3D بدل AutoCAD العادي، والأدوات العامة تعمل في نفس نسخة Civil 3D، وصورة `c3d_doc_image` لم تعد سوداء، وصور `cad_batch` أصبحت ترجع. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+> **الإصدار: ألفا 0.1.1.** إصلاحات: لم يعد Civil 3D يتوقف عند انقطاع اتصال المساعد، وتشغيل Civil 3D بدل AutoCAD العادي، والأدوات العامة تعمل في نفس نسخة Civil 3D، وصورة `c3d_doc_image` لم تعد سوداء، وصور `cad_batch` أصبحت ترجع. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 ## أنت تقود، والأداة تنفذ
 
@@ -154,7 +154,7 @@ The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake.
 
 The layout coordinates were computed with Python code written by Claude, then drawn through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation. [Full video in high quality, 2:37](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
-**Version: Alpha 0.1.1.** Fixes: Civil 3D starts instead of plain AutoCAD, the general tools work in that same Civil 3D, `c3d_doc_image` is no longer black, and `cad_batch` returns pictures. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+**Version: Alpha 0.1.1.** Fixes: Civil 3D no longer closes when the assistant's connection drops, Civil 3D starts instead of plain AutoCAD, the general tools work in that same Civil 3D, `c3d_doc_image` is no longer black, and `cad_batch` returns pictures. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
 [The full guide in English is below](#english)
 

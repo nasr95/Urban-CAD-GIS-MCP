@@ -26,8 +26,8 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Version = '0.1.1'
-$PluginSha = '109ab4d4c67ebb2f4ea223c896a1732705726cd11b21e50174ef2562e4f784ed'  # bundle.ps1 writes it
-$ArcGISSha = '16c6c7bc6abcb4970a3203967948848cdb77573a50fa0d2beedc0d276a6fb66e'  # and this
+$PluginSha = '929826814448084fe20eead28888bae1db7800a6e4de015172a22e3dbafaef4f'  # bundle.ps1 writes it
+$ArcGISSha = '7b48361f22db4b5c412e7d403ed4c7adbec8f8aef9487b71af4dd6f5873e7465'  # and this
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 

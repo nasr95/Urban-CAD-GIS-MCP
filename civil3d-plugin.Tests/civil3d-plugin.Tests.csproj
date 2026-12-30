@@ -12,6 +12,7 @@
     <Compile Include="..\civil3d-plugin\Scan\*.cs" />
     <Compile Include="..\civil3d-plugin\Security.cs" />
     <Compile Include="..\civil3d-plugin\Activity\ActivityLog.cs" />
+    <Compile Include="..\civil3d-plugin\Util\Background.cs" />
     <Compile Include="..\civil3d-plugin\Geo\*.cs" />
   </ItemGroup>
 </Project>

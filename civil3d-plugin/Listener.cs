@@ -51,7 +51,7 @@ namespace Civil3DMcp
                 try
                 {
                     var client = _tcp.AcceptTcpClient();
-                    new Thread(() => Serve(client)) { IsBackground = true }.Start();
+                    Background.Start(() => Serve(client));   // a killed server resets the connection
                 }
                 catch { if (!Running) return; }
             }

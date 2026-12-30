@@ -35,6 +35,13 @@ namespace Civil3DMcp.Tests
             Check("Activity: keeps the last 100", ActivityLog.Read().steps.Count == ActivityLog.Keep);
         }
 
+        static void BackgroundTests()
+        {
+            // Without the guard this throw ends the test process, as it ended Civil 3D when a server was killed.
+            Background.Start(() => throw new IOException("An existing connection was forcibly closed")).Join();
+            Check("Background: a broken connection does not end the process", true);
+        }
+
         static void ClientNameTests()
         {
             void Is(string given, string want) => Check($"Client name: {want}", Security.ClientName(given) == want, Security.ClientName(given));
@@ -174,6 +181,7 @@ namespace Civil3DMcp.Tests
 
             ClientNameTests();
             ActivityTests();
+            BackgroundTests();
             PlanarTests(Check);
 
             Console.WriteLine($"\n{passed}/{passed + failed} passed");

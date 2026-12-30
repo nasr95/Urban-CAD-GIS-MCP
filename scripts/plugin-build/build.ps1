@@ -44,7 +44,8 @@ if ([int]$Year -ge 2027) {
 $lines = @("acad=$AcadDir", "root=$root")
 if ($Tests) {
     $src = @(Get-ChildItem "$root\civil3d-plugin.Tests" -Filter *.cs) + @(Get-ChildItem "$root\civil3d-plugin\Scan", "$root\civil3d-plugin\Geo" -Filter *.cs) +
-        @(Get-Item "$root\civil3d-plugin\Security.cs", "$root\civil3d-plugin\Activity\ActivityLog.cs")
+        @(Get-Item "$root\civil3d-plugin\Security.cs", "$root\civil3d-plugin\Activity\ActivityLog.cs",
+            "$root\civil3d-plugin\Util\Background.cs")
     $lines += "out=$OutDir\PluginTests.dll", 'exe=1'
     Copy-Item "$work\Compile.runtimeconfig.json" "$OutDir\PluginTests.runtimeconfig.json" -Force
 } else {
