@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `c3d_doc_image` gave a picture about 150 pixels wide while Civil 3D was minimised; it now has the width asked for.
 - Civil 3D could close by itself, with the drawing unsaved, when an assistant's server stopped while it was connected
   to the plugin: the reset connection raised an exception nothing caught.
 - `c3d_app_launch` started plain AutoCAD when the last recorded start of Civil 3D named no product. It now always

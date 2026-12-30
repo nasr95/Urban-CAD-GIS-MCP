@@ -42,6 +42,14 @@ namespace Civil3DMcp.Tests
             Check("Background: a broken connection does not end the process", true);
         }
 
+        static void PictureSizeTests()
+        {
+            Check("Picture: a minimised window still gives a readable one", PictureSize.Of(148, 53, 1024) == (1024, 367), PictureSize.Of(148, 53, 1024).ToString());
+            Check("Picture: a large window is scaled down to the width asked for", PictureSize.Of(1600, 990, 1024) == (1024, 634));
+            Check("Picture: a window of 900 is not enlarged", PictureSize.Of(900, 500, 1024) == (900, 500));
+            Check("Picture: a smaller width asked for is kept", PictureSize.Of(148, 53, 400).Width == 400);
+        }
+
         static void ClientNameTests()
         {
             void Is(string given, string want) => Check($"Client name: {want}", Security.ClientName(given) == want, Security.ClientName(given));
@@ -182,6 +190,7 @@ namespace Civil3DMcp.Tests
             ClientNameTests();
             ActivityTests();
             BackgroundTests();
+            PictureSizeTests();
             PlanarTests(Check);
 
             Console.WriteLine($"\n{passed}/{passed + failed} passed");

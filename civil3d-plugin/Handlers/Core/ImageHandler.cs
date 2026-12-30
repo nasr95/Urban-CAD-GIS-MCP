@@ -25,7 +25,7 @@ namespace Civil3DMcp.Handlers
             if (!GetClientRect(c.Doc.Window.Handle, out var rc) || rc.Right - rc.Left < 10 || rc.Bottom - rc.Top < 10)
                 throw new InvalidOperationException("The drawing window is too small or minimised to take a picture.");
             int w = rc.Right - rc.Left, h = rc.Bottom - rc.Top;
-            int outW = Math.Min(w, maxWidth), outH = (int)Math.Round(h * (double)outW / w);
+            var (outW, outH) = PictureSize.Of(w, h, maxWidth);
             var snapshot = typeof(DocumentExtension).GetMethod("CapturePreviewImage")
                 .Invoke(null, new object[] { c.Doc, (uint)outW, (uint)outH });
             if (snapshot == null) throw new InvalidOperationException("Civil 3D returned no picture.");
