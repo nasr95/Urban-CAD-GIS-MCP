@@ -51,3 +51,35 @@ def test_ramp_stairs_and_launch(monkeypatch, tmp_path):
         )
     )
     assert sitework_lib.launch_command()[1:] == ["/product", "C3D"]
+
+
+def test_launch_always_starts_civil3d(monkeypatch, tmp_path):
+    """A recorded start without /product C3D would open plain AutoCAD."""
+    root = Path(tmp_path)
+    old, new, plain = (root / "Autodesk" / f"AutoCAD {year}" for year in (2026, 2027, 2028))
+    for folder in (old, new, plain):
+        folder.mkdir(parents=True)
+        (folder / "acad.exe").write_bytes(b"")
+    (old / "C3D").mkdir()
+    (new / "C3D").mkdir()
+    monkeypatch.setenv("ProgramW6432", str(root))
+    monkeypatch.setenv("LOCALAPPDATA", str(root / "local"))
+    record = root / "local" / "Civil3DMcp" / "launch.json"
+    record.parent.mkdir(parents=True)
+
+    def started(folder, args):
+        record.write_text(json.dumps({"exe": (folder / "acad.exe").as_posix(), "args": args}))
+        return sitework_lib.launch_command()
+
+    def civil(folder):
+        exe = str((folder / "acad.exe").resolve())
+        dbx = str((folder / "AecBase.dbx").resolve())
+        return [exe, "/ld", dbx, "/p", "<<C3D_Metric>>", "/product", "C3D"]
+
+    # No product switch, or another product: the same release is started as Civil 3D.
+    assert started(old, []) == civil(old)
+    assert started(old, ["/product", "ACA"]) == civil(old)
+    # A recorded AutoCAD without Civil 3D gives way to the newest release that has it.
+    assert started(plain, []) == civil(new)
+    # A recorded Civil 3D start is kept as it was, whatever the case of the product.
+    assert started(old, ["/p", "Mine", "/product", "c3d"])[1:] == ["/p", "Mine", "/product", "c3d"]

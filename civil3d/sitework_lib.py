@@ -36,8 +36,19 @@ def launch_command(path: str | None = None) -> list[str]:
     for flag, value in zip(recorded, recorded[1:], strict=False):
         if flag.lower() in ("/ld", "/p", "/product", "/language"):
             switches += [flag, value]
-    ok = exe.name.lower() == "acad.exe" and exe.is_file() and root in exe.resolve().parents
+    ok = (
+        exe.name.lower() == "acad.exe"
+        and exe.is_file()
+        and root in exe.resolve().parents
+        and (exe.parent / "C3D").is_dir()
+    )
+    # without /product C3D the same acad.exe opens plain AutoCAD
+    civil = any(
+        flag.lower() == "/product" and value.upper() == "C3D"
+        for flag, value in zip(switches[::2], switches[1::2], strict=True)
+    )
     if not ok:
+        civil = False
         found = sorted(glob.glob(str(root / "AutoCAD 20*" / "acad.exe")), reverse=True)
         found = [Path(f) for f in found if (Path(f).parent / "C3D").is_dir()]
         if not found:
@@ -46,6 +57,7 @@ def launch_command(path: str | None = None) -> list[str]:
                 "Start it once by hand; after that it can be started from here."
             )
         exe = found[0]
+    if not civil:
         switches = [
             "/ld",
             str(exe.parent / "AecBase.dbx"),
