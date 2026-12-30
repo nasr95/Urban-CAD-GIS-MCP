@@ -140,7 +140,7 @@ jobs:
         # uv.lock is a universal resolution over requires-python >=3.11, so the
         # same file serves both matrix legs; --python keeps uv on the
         # interpreter setup-python just provisioned instead of picking its own.
-        run: uv sync --locked --extra pdf --python "${{ steps.python.outputs.python-path }}"
+        run: uv sync --locked --extra pdf --extra gis --python "${{ steps.python.outputs.python-path }}"
       - name: Run tests
         run: uv run --no-sync pytest --cov=. --cov-report=xml --cov-report=term-missing -v
       - name: Upload coverage
