@@ -477,6 +477,9 @@ class Settings:
 
         # The tools for the Blender the user has open (blender_link/): "on"
         # (the default) or "off". Read when server.py is imported.
+        # The tools for the ArcGIS Pro the user has open (arcgis_link/): "auto" where 3.3 or later is
+        # installed, "on" or "off".
+        self.arcgis_tools: str = os.environ.get("ARCGIS_TOOLS", "auto").lower().strip()
         self.blender_tools: str = os.environ.get("BLENDER_TOOLS", "on").lower().strip()
 
         # Tool discovery: "search" (default since 1.8.0) advertises search_tools

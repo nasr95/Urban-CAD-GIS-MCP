@@ -9,6 +9,7 @@ import pytest_asyncio
 # tests/test_plugin_tools.py turns them on in a process of its own.
 os.environ["PLUGIN_TOOLS"] = "off"
 os.environ["BLENDER_TOOLS"] = "off"
+os.environ["ARCGIS_TOOLS"] = "off"
 # No notices for the panel in Civil 3D: tests/civil3d/test_activity.py makes its own sender.
 os.environ["CIVIL3D_MCP_PANEL"] = "0"
 

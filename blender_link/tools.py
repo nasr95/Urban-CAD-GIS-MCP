@@ -340,18 +340,22 @@ TOOLS = (
 
 
 def as_tool(spec: LinkTool) -> Tool:
+    return as_link_tool(spec, PACK, "Blender")
+
+
+def as_link_tool(spec: LinkTool, pack: str, program: str) -> Tool:
     text = inspect.getdoc(spec.run)
-    title = spec.name.removeprefix("blender_").replace("_", " ").title()
+    title = spec.name.removeprefix(f"{pack}_").replace("_", " ").title()
     return Tool.from_function(
         spec.run,
         name=spec.name,
         description=text,
         annotations=ToolAnnotations(
-            title=f"Blender {title}",
+            title=f"{program} {title}",
             readOnlyHint=spec.cost == "read",
             destructiveHint=spec.cost in ("destructive", "escape"),
             openWorldHint=False,
         ),
-        tags={PACK},
+        tags={pack},
         meta={"cad": {"summary": text.split("\n")[0][:160], "cost": spec.cost}},
     )

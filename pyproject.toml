@@ -1,7 +1,7 @@
 [project]
 name = "urban-cad-civil3d-mcp"
 version = "0.0.9"
-description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture and Blender: live, through a plugin, or headless"
+description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture, ArcGIS Pro and Blender: live, through a plugin, or headless"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT AND Apache-2.0"
@@ -173,6 +173,7 @@ only-include = [
     "templates",
     "civil3d",
     "blender_link",
+    "arcgis_link",
 ]
 
 [tool.ruff]

@@ -18,6 +18,7 @@ exit /b %errorlevel%
 #   %USERPROFILE%\.urban-cad-mcp                    its own uv, the server, the log
 #   %APPDATA%\Autodesk\ApplicationPlugins           the Civil 3D plugin (through the plugin's own install.ps1)
 #   the user's extensions of every Blender from 4.2 (through Blender's own command)
+#   Documents\ArcGIS\AddIns\ArcGISPro             the ArcGIS Pro add-in, for release 3.3 or later
 #   the MCP settings of Claude Desktop, Codex and Claude Code: one entry each, after a backup copy
 # SETUP_MODE=library only defines the functions (the window's worker and the tests use that).
 
@@ -25,12 +26,14 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
 $Version = '0.0.9'
-$PluginSha = 'a117067fd9b4c98e2854578435d87a76274e6c53d70a917f7828bf0908382c4c'  # bundle.ps1 writes it
+$PluginSha = '0a6bc2d4e1d8729056d0ef52210ea3ca01386bb6c457eddaec20545658ce9078'  # bundle.ps1 writes it
+$ArcGISSha = 'e9997c06b759cdfe2e83111bc590804859cf1e33222487fd322818c7b76401bb'  # and this
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 
 $Repo = 'https://github.com/nasr95/Urban-Cad_Civil3D-MCP'
 $PluginUrl = "$Repo/releases/download/v$Version/civil3d-plugin-$Version.zip"
+$ArcGISUrl = "$Repo/releases/download/v$Version/arcgis-addin-$Version.esriAddinX"
 $UvUrl = "https://github.com/astral-sh/uv/releases/download/$UvVersion/uv-x86_64-pc-windows-msvc.zip"
 $Package = "urban-cad-civil3d-mcp[com,pdf,office,gis] @ $Repo/archive/refs/tags/v$Version.zip"
 $Entry = 'urban-cad-civil3d'
@@ -44,7 +47,7 @@ $ServerExe = "$ServerHome\bin\autocad-mcp.exe"
 $LogFile = "$Root\setup.log"
 $Utf8 = New-Object Text.UTF8Encoding $false
 
-$StepNames = @('تجهيز المتطلبات', 'تنزيل الأداة وفحصها', 'إضافة Civil 3D', 'إضافة Blender', 'الربط ببرنامج الذكاء الاصطناعي')
+$StepNames = @('تجهيز المتطلبات', 'تنزيل الأداة وفحصها', 'إضافة Civil 3D', 'إضافة Blender', 'إضافة ArcGIS Pro', 'الربط ببرنامج الذكاء الاصطناعي')
 
 function Write-Log([string]$text) {
     New-Item -ItemType Directory -Force $Root | Out-Null
@@ -214,6 +217,35 @@ function Install-BlenderAddon {
     "تم، لإصدار $(($blenders | ForEach-Object Version) -join ' و')"
 }
 
+function Get-ArcGISPro {
+    # The release of ArcGIS Pro on this machine, for everyone or for this user only.
+    foreach ($key in 'HKLM:\SOFTWARE\ESRI\ArcGISPro', 'HKCU:\SOFTWARE\ESRI\ArcGISPro') {
+        $found = (Get-ItemProperty $key -ErrorAction SilentlyContinue).Version
+        if ($found -match '^\d+\.\d+') { return [version]$Matches[0] }
+    }
+}
+
+function Get-AddinFolder { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'ArcGIS\AddIns\ArcGISPro\{7D6A0C52-3E1B-4F0C-9B7B-5A2C1E8F4D10}' }
+
+function Install-ArcGISAddin {
+    $release = Get-ArcGISPro
+    if (-not $release) { return '-لم نجد ArcGIS Pro، والأداة تعمل بدونه' }
+    if ($release -lt [version]'3.3') { return "-إصدار ArcGIS Pro لديك $release، والإضافة تحتاج 3.3 أو أحدث" }
+    $file = "$Root\download\UrbanCadArcGIS.esriAddinX"
+    Get-VerifiedFile $ArcGISUrl $ArcGISSha $file
+    $folder = Get-AddinFolder
+    try {
+        New-Item -ItemType Directory -Force $folder | Out-Null
+        Copy-Item -LiteralPath $file $folder -Force
+    } catch {
+        Write-Log "the ArcGIS Pro add-in was not copied: $_"
+        throw 'لم نستطع الكتابة في مجلد المستندات. ربما تمنعها حماية المجلدات في Windows Security.'
+    }
+    Remove-Item -LiteralPath "$Root\download" -Recurse -Force
+    $open = if (Get-Process ArcGISPro -ErrorAction SilentlyContinue) { '. أغلق ArcGIS Pro وافتحه لتظهر' } else { '' }
+    "تم، لإصدار $release$open"
+}
+
 function Save-Settings([string]$path, [string]$text) {
     # Keeps a backup of the old file, and swaps the new one in whole.
     New-Item -ItemType Directory -Force (Split-Path $path) | Out-Null
@@ -379,7 +411,7 @@ function Invoke-Setup($state) {
 function Invoke-Steps($state) {
     # Runs the steps. $state.Steps[i] = @{ Status; Text }; Status: wait, run, ok, skip, warn, fail.
     Write-Log "setup $Version started"
-    $actions = { Install-Uv }, { Install-Server }, { Install-Plugin }, { Install-BlenderAddon }, { Connect-Assistants }
+    $actions = { Install-Uv }, { Install-Server }, { Install-Plugin }, { Install-BlenderAddon }, { Install-ArcGISAddin }, { Connect-Assistants }
     $ready = $true
     for ($i = 0; $i -lt $StepNames.Count; $i++) {
         if (-not $ready) { $state.Steps[$i] = @{ Status = 'skip'; Text = 'لم تبدأ' }; continue }
@@ -426,7 +458,7 @@ function Show-Window {
         FormBorderStyle = 'FixedSingle'; MaximizeBox = $false; BackColor = 'White'
         AutoScaleMode = 'Dpi'; Font = New-Object Drawing.Font 'Segoe UI', 10
     }
-    $form.ClientSize = New-Object Drawing.Size 620, 516
+    $form.ClientSize = New-Object Drawing.Size 620, 562
     function Add-Label($text, $x, $y, $w, $h, $size = 10, $style = 'Regular') {
         $label = New-Object Windows.Forms.Label -Property @{
             Text = $text; Location = New-Object Drawing.Point $x, $y; Size = New-Object Drawing.Size $w, $h
@@ -435,7 +467,7 @@ function Show-Window {
         $form.Controls.Add($label)
         $label
     }
-    [void](Add-Label 'أداة الأوتوكاد والسيفيل وبلندر للذكاء الاصطناعي' 24 18 572 32 14 'Bold')
+    [void](Add-Label 'أداة الأوتوكاد والسيفيل وبلندر وArcGIS للذكاء الاصطناعي' 24 18 572 32 14 'Bold')
     [void](Add-Label "اضغط «ابدأ التركيب» وانتظر. يحتاج إنترنت، وقد يأخذ عدة دقائق. الإصدار $Version" 24 54 572 24)
     $icons = @(); $texts = @()
     for ($i = 0; $i -lt $StepNames.Count; $i++) {
@@ -444,11 +476,11 @@ function Show-Window {
         [void](Add-Label $StepNames[$i] 62 $y 534 22 10.5 'Bold')
         $texts += Add-Label '' 62 ($y + 22) 534 24 9
     }
-    $bar = New-Object Windows.Forms.ProgressBar -Property @{ Location = New-Object Drawing.Point 24, 350; Size = New-Object Drawing.Size 572, 8; Style = 'Blocks'; MarqueeAnimationSpeed = 25 }
+    $bar = New-Object Windows.Forms.ProgressBar -Property @{ Location = New-Object Drawing.Point 24, 396; Size = New-Object Drawing.Size 572, 8; Style = 'Blocks'; MarqueeAnimationSpeed = 25 }
     $form.Controls.Add($bar)
-    $final = Add-Label '' 24 366 572 92 10
-    $start = New-Object Windows.Forms.Button -Property @{ Text = 'ابدأ التركيب'; Location = New-Object Drawing.Point 24, 464; Size = New-Object Drawing.Size 170, 38 }
-    $details = New-Object Windows.Forms.Button -Property @{ Text = 'ملف التفاصيل'; Location = New-Object Drawing.Point 204, 464; Size = New-Object Drawing.Size 130, 38; Visible = $false }
+    $final = Add-Label '' 24 412 572 92 10
+    $start = New-Object Windows.Forms.Button -Property @{ Text = 'ابدأ التركيب'; Location = New-Object Drawing.Point 24, 510; Size = New-Object Drawing.Size 170, 38 }
+    $details = New-Object Windows.Forms.Button -Property @{ Text = 'ملف التفاصيل'; Location = New-Object Drawing.Point 204, 510; Size = New-Object Drawing.Size 130, 38; Visible = $false }
     $form.Controls.AddRange(@($start, $details))
     $form.AcceptButton = $start
     $ui = @{ State = $null; Shell = $null }

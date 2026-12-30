@@ -13,6 +13,7 @@ COPY discovery/ ./discovery/
 COPY templates/ ./templates/
 COPY civil3d/ ./civil3d/
 COPY blender_link/ ./blender_link/
+COPY arcgis_link/ ./arcgis_link/
 
 RUN pip install --no-cache-dir -e .
 

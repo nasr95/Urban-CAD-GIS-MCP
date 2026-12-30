@@ -155,6 +155,7 @@ FILE_KIND_OUTCOMES = {
     "dwg_conversion_failed": ("refused", False, "dependency"),
     # Blender ran and made no scene: it was attempted, and nothing was written.
     "blender_failed": ("failed", False, "dependency"),
+    "arcgis_failed": ("failed", False, "dependency"),
 }
 
 

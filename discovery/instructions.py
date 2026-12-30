@@ -38,6 +38,7 @@ _PLUGIN = (
 )
 #: Kept while the Blender tools are listed.
 _BLENDER = "blender_* tools work in the open Blender."
+_ARCGIS = "arcgis_* tools work in the open ArcGIS Pro."
 _BATCH = "Batch first; never one call per entity:"
 _SAFETY = (
     "Edit safely: a dry run returns a preview; pass its revision as expected_revision.",
@@ -97,6 +98,8 @@ def build_instructions(
         lines.append(_PLUGIN)
     if advertised is not None and "blender_plan_import" in advertised:
         lines.append(_BLENDER)
+    if advertised is not None and "arcgis_plan_import" in advertised:
+        lines.append(_ARCGIS)
     if mode == "search":
         pins = [name for name in pinned if advertised is None or name in advertised]
         lines.append(

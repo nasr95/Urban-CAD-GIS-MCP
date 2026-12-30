@@ -195,6 +195,8 @@ ERROR_KINDS = BATCH_KINDS_1_7 + (
     "no_document",
     # 0.0.5: Blender ran and made no scene (engineering/blender/run.py).
     "blender_failed",
+    # The open ArcGIS Pro refused or broke on a request (arcgis_link/bridge.py).
+    "arcgis_failed",
     # #29: system_run_lisp on COM - the expression raised (LispRuntimeError),
     # or AutoCAD never ran it and the sentinel is still in USERS1.
     "lisp_runtime_error",
@@ -332,6 +334,9 @@ ERROR_TABLE: dict[str, KindSpec] = {
     ),
     "blender_failed": KindSpec(
         "dependency", False, "Blender made no scene; read `log`, or ask for the .json output."
+    ),
+    "arcgis_failed": KindSpec(
+        "dependency", False, "ArcGIS Pro did not do it; look at the project before you repeat it."
     ),
     "no_document": KindSpec(
         "input", False, "No drawing is open; call drawing_new or drawing_open first."
@@ -844,6 +849,12 @@ def _file_refusal_types() -> tuple[type, ...]:
             found.append(BlenderError)
         except Exception as exc:  # pragma: no cover - a core module
             log.debug("blender error type unavailable: %s", exc)
+        try:
+            from arcgis_link.bridge import ArcGISError
+
+            found.append(ArcGISError)
+        except Exception as exc:  # pragma: no cover - a core module
+            log.debug("arcgis error type unavailable: %s", exc)
         _file_error_types = tuple(found)
     return _file_error_types
 

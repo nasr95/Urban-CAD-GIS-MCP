@@ -493,6 +493,7 @@ _STATE_OF_KIND = {
     # K1: no route converted the DWG; nothing was opened.
     "dwg_conversion_failed": "refused",
     "blender_failed": "failed",
+    "arcgis_failed": "failed",
     # #29: the expression ran and raised / AutoCAD never ran it.
     "lisp_runtime_error": "failed",
     "lisp_not_executed": "refused",
@@ -706,8 +707,8 @@ def _change_mark(backend, tool: str):
     """
     if tool == "cad_batch" or backend is None or not _mutating_tool(tool):
         return None
-    # it ran in the plugin's AutoCAD or in Blender, not in this backend's document
-    if tool in PLUGIN_TOOL_NAMES or tool in BLENDER_TOOL_NAMES:
+    # it ran in the plugin's AutoCAD, in Blender or in ArcGIS Pro, not in this backend's document
+    if tool in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES:
         return None
     marker = getattr(backend, "change_mark", None)
     if not callable(marker):
@@ -801,8 +802,8 @@ def _timeout_kind(backend, operation_id: str, tool: str) -> str | None:
 def _interrupted_state(backend, operation_id: str, tool: str) -> str:
     """A cancelled call: ``unknown_commit`` when a write's worker ran on, else ``cancelled``."""
     ran_on = _worker_outcome(backend, operation_id) in _RAN_PAST_THE_CALLER
-    # the plugin, and Blender, finish a request they were sent
-    ran_on = ran_on or tool in PLUGIN_TOOL_NAMES or tool in BLENDER_TOOL_NAMES
+    # the plugin, Blender and ArcGIS Pro finish a request they were sent
+    ran_on = ran_on or tool in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
     if ran_on and not _read_only_tool(tool):
         return "unknown_commit"
     return "cancelled"
@@ -1286,6 +1287,7 @@ def _apply_discovery_mode(mode: str | None = None) -> str:
             score_of=_plugin_search_score,
             civil=bool(globals().get("PLUGIN_TOOL_NAMES") or globals().get("CIVIL_COM_TOOL_NAMES")),
             blender=bool(globals().get("BLENDER_TOOL_NAMES")),
+            arcgis=bool(globals().get("ARCGIS_TOOL_NAMES")),
         )
         _warn_unknown_pins()
         mcp.add_transform(_discovery_transform)
@@ -2035,6 +2037,8 @@ PLUGIN_TOOL_NAMES: set[str] = set()
 CIVIL_COM_TOOL_NAMES: set[str] = set()
 #: The ``blender_*`` tools (``blender_link/``), which work in the open Blender through its add-on.
 BLENDER_TOOL_NAMES: set[str] = set()
+#: The ``arcgis_*`` tools (``arcgis_link/``), which work in the open ArcGIS Pro through its add-in.
+ARCGIS_TOOL_NAMES: set[str] = set()
 PACK_TOOL_NAMES: dict[str, frozenset[str]] = {
     "pid": frozenset(
         {
@@ -5721,10 +5725,11 @@ def _batch_plugin_write_problem(name: str, requested: str) -> str | None:
     The plugin edits the drawing outside this backend, so no checkpoint of ours
     is known to cover it: the caller has to say what a failure leaves behind.
     """
-    if name in BLENDER_TOOL_NAMES:
+    if name in BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES:
         if requested in ("auto", "rollback"):
+            where = "Blender scene" if name in BLENDER_TOOL_NAMES else "ArcGIS Pro project"
             return (
-                f"{name!r} changes the Blender scene, which rolling the drawing back does not undo. "
+                f"{name!r} changes the {where}, which rolling the drawing back does not undo. "
                 "Pass on_error='stop' to keep what ran before a failure."
             )
         return None
@@ -6153,7 +6158,10 @@ def _batch_row_handles(row: dict) -> list[str]:
     objects out: a live surface would read as missing. Those tools check their
     own handles.
     """
-    if row["tool"] in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES:
+    if (
+        row["tool"]
+        in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+    ):
         return []
     return _batch_literal_handles(row["_args"])
 
@@ -6905,7 +6913,8 @@ async def cad_batch(
                     detail = _validate_batch_args(tool.parameters or {}, args)
                     blocked = (
                         _batch_plugin_write_problem(name, mode)
-                        if name in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES and name not in read_only
+                        if name in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+                        and name not in read_only
                         else None
                     )
                     if blocked:
@@ -7296,7 +7305,11 @@ async def cad_batch(
             row["bind"] = plan["_bind"]
         row["status"] = "ok"
         # entity_get cannot give back what a Civil 3D or plugin tool says of an object
-        whole = verbose or name in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES
+        whole = (
+            verbose
+            or name
+            in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+        )
         row["result"] = _compact_batch_result(structured, whole)
         log.info("BATCH %d/%d %-38s ok", position + 1, total, name)
         return row, structured, True
@@ -16580,12 +16593,9 @@ def _register_civil_com_tools() -> int:
 _register_civil_com_tools()
 
 
-def _register_blender_tools() -> int:
-    """Add the ``blender_*`` tools, unless ``BLENDER_TOOLS=off``."""
+def _register_link_tools(tools, names: set[str]) -> int:
+    """Add the tools of a program the user has open (``blender_link``, ``arcgis_link``)."""
     global TOOL_PACK_NAMES
-    if config.settings.blender_tools == "off":
-        return 0
-    from blender_link import tools
     from discovery.aliases import PLUGIN_ALIASES, ToolAliases
 
     tools.backend_of = _backend
@@ -16594,14 +16604,38 @@ def _register_blender_tools() -> int:
         mcp.add_tool(tool)
         record_wire_description(tool)
         PLUGIN_ALIASES[spec.name] = ToolAliases(acad=(), synonyms=spec.synonyms)
-        BLENDER_TOOL_NAMES.add(spec.name)
-    PACK_TOOL_NAMES[tools.PACK] = frozenset(BLENDER_TOOL_NAMES)
+        names.add(spec.name)
+    PACK_TOOL_NAMES[tools.PACK] = frozenset(names)
     TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, tools.PACK)
     _apply_discovery_mode()
     return len(tools.TOOLS)
 
 
+def _register_blender_tools() -> int:
+    """Add the ``blender_*`` tools, unless ``BLENDER_TOOLS=off``."""
+    if config.settings.blender_tools == "off":
+        return 0
+    from blender_link import tools
+
+    return _register_link_tools(tools, BLENDER_TOOL_NAMES)
+
+
 _register_blender_tools()
+
+
+def _register_arcgis_tools() -> int:
+    """Add the ``arcgis_*`` tools per ``ARCGIS_TOOLS``: ``auto`` where ArcGIS Pro 3.3 or later is installed."""
+    wanted = config.settings.arcgis_tools
+    from arcgis_link import bridge
+
+    if wanted == "off" or (wanted != "on" and (bridge.installed() or (0, 0)) < bridge.OLDEST):
+        return 0
+    from arcgis_link import tools
+
+    return _register_link_tools(tools, ARCGIS_TOOL_NAMES)
+
+
+_register_arcgis_tools()
 
 
 def main() -> None:

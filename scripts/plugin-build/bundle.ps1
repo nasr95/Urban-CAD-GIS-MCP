@@ -1,7 +1,8 @@
 <#
 Builds the plugin for every AutoCAD / Civil 3D release installed here and packs the autoloader bundle with its installer:
   build\release\Civil3DMcp.bundle and build\release\civil3d-plugin-<version>.zip
-and writes the zip's SHA256 into scripts\installer\Urban-Cad-Setup.cmd, which goes to the release beside it.
+and the ArcGIS Pro add-in (arcgis.ps1), and writes the SHA256 of both into scripts\installer\Urban-Cad-Setup.cmd,
+which goes to the release beside them.
 #>
 param([string[]]$Years = @('2026', '2027'))
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,10 @@ if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $bundle, "$out\install.ps1" -DestinationPath $zip
 $hash = (Get-FileHash $zip).Hash
 $setup = "$root\scripts\installer\Urban-Cad-Setup.cmd"
-$text = [IO.File]::ReadAllText($setup) -replace "(?m)^(\`$PluginSha = ')[0-9a-f]{64}", "`${1}$($hash.ToLower())" -replace "`r?`n", "`r`n"  # cmd needs CRLF
+& powershell -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\arcgis.ps1" -Year $Years[0]
+if ($LASTEXITCODE) { throw 'The ArcGIS Pro add-in did not build.' }
+$arcgis = (Get-FileHash "$out\arcgis-addin-$version.esriAddinX").Hash.ToLower()
+$text = [IO.File]::ReadAllText($setup) -replace "(?m)^(\`$ArcGISSha = ')[0-9a-f]{64}", "`${1}$arcgis"
+$text = $text -replace "(?m)^(\`$PluginSha = ')[0-9a-f]{64}", "`${1}$($hash.ToLower())" -replace "`r?`n", "`r`n"  # cmd needs CRLF
 [IO.File]::WriteAllText($setup, $text, (New-Object Text.UTF8Encoding $false))
 "$zip  SHA256 $hash"

@@ -250,6 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     # The core surface only: the plugin tools depend on the platform and have their own catalogue.
     os.environ["PLUGIN_TOOLS"] = "off"
     os.environ["BLENDER_TOOLS"] = "off"
+    os.environ["ARCGIS_TOOLS"] = "off"
     text = render(asyncio.run(build_inventory()))
 
     if args.check:

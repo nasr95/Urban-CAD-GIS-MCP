@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   covers the AutoCAD tools too, which never pass through the plugin: the server reports every call and batch step.
   `MCPPANEL` opens it, `CIVIL3D_MCP_PANEL=0` keeps it from opening by itself. The idea comes from
   [ArcGIS Pro Bridge for Codex](https://github.com/MoZiBai/arcgis-pro-codex-bridge); no code of it is used.
+- 17 `arcgis_*` tools for the ArcGIS Pro (3.3 or later) the user has open, through a small add-in: the plan brought in
+  live and renewed without losing the user's colours and fields, styles, labels, queries, attribute edits with a preview
+  and an undo, analysis, sheets, pictures and export. ArcGIS Pro asks before the first change to a project. They are
+  registered only where ArcGIS Pro 3.3 or later is installed (`ARCGIS_TOOLS`), and the setup file installs the add-in.
 - `drawing_export_gis`: the plan as GIS layers in a GeoPackage, with areas, perimeters, handles and plot numbers, on any
   projected EPSG system. It reviews the plan first and stops at open, crossing or overlapping plots and at coordinates
   outside the area of the system. It needs the new extra `gis` (pyproj).
