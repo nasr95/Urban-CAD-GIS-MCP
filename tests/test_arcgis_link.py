@@ -235,3 +235,17 @@ def test_the_sheet_s_legend_leaves_out_a_class_with_nothing_on_the_map(monkeypat
 
     assert made == ["LEGEND"]
     assert all(item.showVisibleFeatures for item in items)
+
+
+@pytest.mark.asyncio
+async def test_a_look_inside_a_batch_shows_its_picture(client, arcgis) -> None:
+    result = await client.call_tool(
+        "cad_batch", {"steps": [{"tool": "arcgis_look", "args": {}}]}, raise_on_error=False
+    )
+
+    assert [part.type for part in result.content] == ["text", "image"]
+    [row] = result.structured_content["results"]
+    assert row["status"] == "ok"
+    assert row["result"]["pictures"] == 1
+    assert "did" in row["result"]["text"]
+

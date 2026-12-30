@@ -31,6 +31,7 @@ from fastmcp.server.middleware.error_handling import ErrorHandlingMiddleware
 from fastmcp.server.middleware.logging import LoggingMiddleware
 from fastmcp.server.middleware.timing import TimingMiddleware
 from fastmcp.tools.tool import ToolResult
+from mcp.types import TextContent
 from pydantic import Field
 
 import config
@@ -957,7 +958,6 @@ class UpdateNoticeMiddleware(Middleware):
             return result
         if news is None:
             return result
-        from mcp.types import TextContent
 
         text = json.dumps({"update_available": news}, ensure_ascii=False)
         told = copy.copy(result)
@@ -5790,11 +5790,10 @@ def _batch_plugin_payload(outcome) -> Any:
     """A plugin tool's answer as data: it comes as text, JSON where it has fields.
 
     ``raw_decode`` because a note for the reader may follow the JSON; the note
-    is kept. A picture stays out of the batch's reply and is counted.
+    is kept. A step's pictures are not data: the batch's reply carries them.
     """
     content = list(getattr(outcome, "content", None) or ())
     text = "\n\n".join(part.text for part in content if getattr(part, "text", None))
-    images = sum(1 for part in content if getattr(part, "type", None) == "image")
     try:
         data, end = json.JSONDecoder().raw_decode(text.lstrip())
         note = text.lstrip()[end:].strip()
@@ -5804,9 +5803,11 @@ def _batch_plugin_payload(outcome) -> Any:
         data = {"text": data} if isinstance(data, str) else {"items": data}
     if note:
         data["note"] = note
-    if images:
-        data["images_omitted"] = images
     return data
+
+
+#: The most pictures one batch's reply carries; a picture is thousands of tokens.
+_BATCH_MAX_PICTURES = 8
 
 
 def _batch_read_only_tools() -> frozenset[str]:
@@ -7178,6 +7179,8 @@ async def cad_batch(
 
     bindings: dict[str, Any] = {}
     results: list[dict] = []
+    #: The pictures of the steps that made one, sent after the reply in step order.
+    pictures: list = []
     succeeded = failed = executed = 0
     total = len(plans)
     # AC1: the calls a `$ref` for_each adds beyond its own row, against the ceiling.
@@ -7279,7 +7282,12 @@ async def cad_batch(
             await watch.after()
         executed += 1
         structured = getattr(outcome, "structured_content", None)
-        if structured is None and name in PLUGIN_TOOL_NAMES:
+        images = [
+            part
+            for part in (getattr(outcome, "content", None) or ())
+            if getattr(part, "type", None) == "image"
+        ]
+        if structured is None and (name in PLUGIN_TOOL_NAMES or images):
             structured = _batch_plugin_payload(outcome)
         # A tool may decline *by value* instead of raising: an `is_error` result
         # from the refusal middleware, or an `{"ok": False, ...}` payload. Both
@@ -7349,6 +7357,12 @@ async def cad_batch(
             in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
         )
         row["result"] = _compact_batch_result(structured, whole)
+        if images:
+            sent = images[: _BATCH_MAX_PICTURES - len(pictures)]
+            pictures.extend(sent)
+            row["result"] = {**row["result"], "pictures": len(sent)}
+            if len(sent) < len(images):
+                row["result"]["images_omitted"] = len(images) - len(sent)
         log.info("BATCH %d/%d %-38s ok", position + 1, total, name)
         return row, structured, True
 
@@ -7607,6 +7621,11 @@ async def cad_batch(
         payload["atomicity"]["note"] = (
             f"A step opened {unwound} checkpoint(s) of its own with transaction_begin; "
             f"they were {closed} with the batch's, so none is left open. {note}"
+        )
+    if pictures:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str)
+        return ToolResult(
+            content=[TextContent(type="text", text=text), *pictures], structured_content=payload
         )
     return payload
 
