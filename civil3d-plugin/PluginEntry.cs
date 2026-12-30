@@ -37,6 +37,7 @@ namespace Civil3DMcp
                     var l = new Listener(p);
                     l.Start();
                     Server = l; Port = p;
+                    RotListing.Publish(p);
                     return true;
                 }
                 catch (System.Net.Sockets.SocketException) { }      // taken, e.g. by another Civil 3D: try the next
@@ -45,7 +46,7 @@ namespace Civil3DMcp
             return false;
         }
 
-        public void Terminate() { Server?.Stop(); Nodal.AcadMcp.Addin.NodalHost.Stop(); }
+        public void Terminate() { RotListing.Remove(); Server?.Stop(); Nodal.AcadMcp.Addin.NodalHost.Stop(); }
 
         internal static void Say(string msg)
         {
@@ -91,7 +92,7 @@ namespace Civil3DMcp
         public void Panel() => Activity.ActivityPanel.Show();
 
         [CommandMethod("MCPSTOP")]
-        public void Stop() { PluginEntry.Server?.Stop(); Status(); }
+        public void Stop() { RotListing.Remove(); PluginEntry.Server?.Stop(); Status(); }
 
         [CommandMethod("MCPSTART")]
         public void Start()

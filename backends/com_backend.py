@@ -44,7 +44,7 @@ from engineering.errors import (
 from engineering.measure import is_self_intersecting, polygon_area_perimeter
 from security import sanitize_macro_argument, sanitize_symbol_name, validate_path
 
-from . import lineage, message_filter, ocs, seat
+from . import lineage, message_filter, ocs, plugin_instance, seat
 from .atomic_write import atomic_write_dxf, file_sha256, resolve_pending
 from .base import (
     AutoCADBackend,
@@ -455,7 +455,17 @@ def _solid_3d_capability() -> FeatureCapability:
 
 
 def _running_app(progid: str):
-    """The running application, whichever installed release it is; raises the first refusal when there is none."""
+    """The running application, whichever installed release it is; raises the first refusal when there is none.
+
+    A Civil 3D the plugin has listed comes first (``backends/plugin_instance.py``):
+    ``GetActiveObject`` only ever answers with the first AutoCAD started.
+    """
+    listed = plugin_instance.target()
+    if listed is not None:
+        try:
+            return plugin_instance.bind(listed[1])
+        except Exception as exc:  # it closed a moment ago: ask Windows instead
+            log.debug("The listed AutoCAD %s could not be bound: %s", listed[0], exc)
     first: Exception | None = None
     for candidate in config.running_progids(progid):
         try:
@@ -463,6 +473,28 @@ def _running_app(progid: str):
         except Exception as exc:
             first = first or exc
     raise first
+
+
+def _follow_plugin_autocad() -> None:
+    """Forget the cached application when the plugin tools work in another one.
+
+    The next attach takes theirs, and the bound-document guard refuses once
+    with ``application_changed``: the drawing is never switched silently.
+    """
+    cached = _COM_STATE.get("app")
+    listed = plugin_instance.target() if cached is not None else None
+    if listed is None:
+        return
+    identity = _COM_STATE.get("app_identity")
+    if identity is not None and identity[0] is cached:
+        pid = identity[1][2] if len(identity[1]) > 2 else None
+    else:
+        try:
+            pid = int(win32process.GetWindowThreadProcessId(int(cached.HWND))[1])
+        except Exception:  # busy or gone: the call itself will say which
+            pid = None
+    if pid is not None and pid != listed[0]:
+        _drop_app()
 
 
 def _acad_app():
@@ -483,6 +515,8 @@ def _acad_app():
     answers and quits the instance it started if it never accepts ``Visible``.
     """
     guard = getattr(_JOB_STATE, "guard", None)
+    if guard is None or not guard.touched:  # never between two reads of one job
+        _follow_plugin_autocad()
     if guard is not None:
         guard.touched = True
     if "app" not in _COM_STATE:
@@ -5850,6 +5884,7 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
 
         def _sync():
             progid = config.settings.cad_progid
+            _follow_plugin_autocad()
             app = _COM_STATE.get("app")
             launched = False
             if app is None:
