@@ -471,10 +471,15 @@ class Settings:
         # The tools that run inside AutoCAD / Civil 3D through the C# plugin
         # (civil3d/): "on", "off" or "auto" (the default: on Windows only,
         # because the plugin is). Read when server.py is imported.
+        #: The panel in Civil 3D that follows the assistant (``civil3d/activity.py``); "0" sends it nothing.
+        self.activity_panel: bool = os.environ.get("CIVIL3D_MCP_PANEL", "").strip() != "0"
         self.plugin_tools: str = os.environ.get("PLUGIN_TOOLS", "auto").lower().strip()
 
         # The tools for the Blender the user has open (blender_link/): "on"
         # (the default) or "off". Read when server.py is imported.
+        # The tools for the ArcGIS Pro the user has open (arcgis_link/): "auto" where 3.3 or later is
+        # installed, "on" or "off".
+        self.arcgis_tools: str = os.environ.get("ARCGIS_TOOLS", "auto").lower().strip()
         self.blender_tools: str = os.environ.get("BLENDER_TOOLS", "on").lower().strip()
 
         # Tool discovery: "search" (default since 1.8.0) advertises search_tools

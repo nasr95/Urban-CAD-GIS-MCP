@@ -121,7 +121,7 @@ def _classes(snap: Snapshot, layers: dict[str, list[str]] | None) -> tuple[dict[
     return out, False
 
 
-def _arc(a: Pt, b: Pt, bulge: float) -> list[Pt]:
+def _arc(a: Pt, b: Pt, bulge: float, turn_step: float = _ARC_STEP) -> list[Pt]:
     """The points after ``a`` up to and including ``b`` on a polyline arc."""
     sweep = 4 * math.atan(bulge)
     chord = math.dist(a, b)
@@ -132,7 +132,7 @@ def _arc(a: Pt, b: Pt, bulge: float) -> list[Pt]:
     rise = radius * math.cos(sweep / 2) * (1 if bulge > 0 else -1)
     centre = (mid[0] - (b[1] - a[1]) / chord * rise, mid[1] + (b[0] - a[0]) / chord * rise)
     start = math.atan2(a[1] - centre[1], a[0] - centre[0])
-    n = max(1, math.ceil(abs(sweep) / _ARC_STEP))
+    n = max(1, math.ceil(abs(sweep) / turn_step))
     turn = [start + sweep * k / n for k in range(1, n)]
     return [
         *((centre[0] + radius * math.cos(t), centre[1] + radius * math.sin(t)) for t in turn),
@@ -140,34 +140,37 @@ def _arc(a: Pt, b: Pt, bulge: float) -> list[Pt]:
     ]
 
 
-def _outline(points, bulges, closed: bool) -> list[Pt]:
+def _outline(points, bulges, closed: bool, turn_step: float = _ARC_STEP) -> list[Pt]:
     pts = [tuple(p) for p in points]
     ring = [pts[0]]
     pairs = list(zip(pts, pts[1:], strict=False)) + ([(pts[-1], pts[0])] if closed else [])
     for i, (a, b) in enumerate(pairs):
-        ring += _arc(a, b, bulges[i] if i < len(bulges) else 0.0)
+        ring += _arc(a, b, bulges[i] if i < len(bulges) else 0.0, turn_step)
     if len(ring) > 1 and math.dist(ring[0], ring[-1]) < 1e-6:
         ring.pop()
     return ring
 
 
-def _shapes(rec: EntityRecord) -> list[tuple[list[Pt], list[list[Pt]]]]:
+def _shapes(
+    rec: EntityRecord, turn_step: float = _ARC_STEP
+) -> list[tuple[list[Pt], list[list[Pt]]]]:
     """``(outer ring, holes)`` of a closed entity; empty when it encloses nothing."""
     if rec.type == "CIRCLE" and rec.radius and rec.points:
         x, y = rec.points[0]
-        turn = [2 * math.pi * k / 40 for k in range(40)]
+        n = max(40, math.ceil(2 * math.pi / turn_step))
+        turn = [2 * math.pi * k / n for k in range(n)]
         return [([(x + rec.radius * math.cos(t), y + rec.radius * math.sin(t)) for t in turn], [])]
     if rec.type in ("LWPOLYLINE", "POLYLINE") and len(rec.points) > 1:
         same = len(rec.points) > 3 and math.dist(rec.points[0], rec.points[-1]) < 1e-6
         if rec.closed or same:
-            ring = _outline(rec.points, rec.bulges, rec.closed)
+            ring = _outline(rec.points, rec.bulges, rec.closed, turn_step)
             return [(ring, [])] if len(ring) > 2 else []
     if rec.type == "HATCH":
         rings = []
         for loop in rec.hatch_loops:
             ring = loop_ring(loop)[0]
             if len(ring) > 1:
-                flat = _outline([v[:2] for v in ring], [v[2] for v in ring], True)
+                flat = _outline([v[:2] for v in ring], [v[2] for v in ring], True, turn_step)
                 if len(flat) > 2:
                     rings.append((loop[2], flat))
         outer: list[tuple[list[Pt], list[list[Pt]]]] = [

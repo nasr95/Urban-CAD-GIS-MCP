@@ -2080,6 +2080,16 @@ TOOL_ALIASES: dict[str, ToolAliases] = {
             "save which layers are frozen",
         ),
     ),
+    "system_update": ToolAliases(
+        acad=(),
+        synonyms=(
+            "update this server",
+            "install the new version",
+            "is there a new release",
+            "what is new in this version",
+            "upgrade the plugin",
+        ),
+    ),
     "system_launch": ToolAliases(
         acad=(),
         synonyms=(
@@ -2489,6 +2499,29 @@ TOOL_ALIASES: dict[str, ToolAliases] = {
             "massing model",
             "render the masterplan",
             "blend file",
+        ),
+    ),
+    "drawing_export_gis": ToolAliases(
+        acad=("MAPEXPORT",),
+        synonyms=(
+            "export to arcgis",
+            "export to qgis",
+            "geopackage",
+            "shapefile",
+            "geodatabase",
+            "plots with their areas as gis layers",
+            "check that the plots are closed",
+            "coordinate system of the plan",
+        ),
+    ),
+    "layout_check": ToolAliases(
+        acad=("PREVIEW",),
+        synonyms=(
+            "check the sheet before printing",
+            "is the layout ready to plot",
+            "text overlapping on the sheet",
+            "outside the paper",
+            "viewports overlap",
         ),
     ),
     "lift_to_model": ToolAliases(

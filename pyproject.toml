@@ -1,7 +1,7 @@
 [project]
-name = "urban-cad-civil3d-mcp"
-version = "0.0.9"
-description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture and Blender: live, through a plugin, or headless"
+name = "urban-cad-gis-mcp"
+version = "0.1.0"
+description = "One MCP server for AutoCAD, Civil 3D, AutoCAD Architecture, ArcGIS Pro and Blender: live, through a plugin, or headless"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT AND Apache-2.0"
@@ -73,24 +73,24 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP"
-Repository = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP"
-Issues = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP/issues"
-Changelog = "https://github.com/nasr95/Urban-Cad_Civil3D-MCP/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/nasr95/Urban-CAD-GIS-MCP"
+Repository = "https://github.com/nasr95/Urban-CAD-GIS-MCP"
+Issues = "https://github.com/nasr95/Urban-CAD-GIS-MCP/issues"
+Changelog = "https://github.com/nasr95/Urban-CAD-GIS-MCP/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Rendering needs an extra — the core install cannot draw pixels.
 # ezdxf.addons.drawing.frontend does an unconditional top-level `import
 # PIL.Image`, so Pillow is required by *every* ezdxf render path (PNG
 # screenshot and PDF export alike), not only by the COM window-capture path
-# it is listed under below. `pip install urban-cad-civil3d-mcp` on its own therefore
+# it is listed under below. `pip install urban-cad-gis-mcp` on its own therefore
 # renders nothing. Install `[pdf]` (or `[full]`) for rendering on any platform:
 # Pillow comes in transitively as a matplotlib dependency.
 com = [
     # pywin32 publishes Windows wheels and no sdist, so without this marker
     # the extra cannot be resolved at all on Linux or macOS -- pip dies at
     # "no matching distribution" before installing anything. The marker
-    # makes `pip install urban-cad-civil3d-mcp[com]` a no-op there instead of a
+    # makes `pip install urban-cad-gis-mcp[com]` a no-op there instead of a
     # hard failure, which is the honest outcome: the COM backend needs
     # Windows, and the server already falls back to ezdxf.
     'pywin32>=306; sys_platform == "win32"',
@@ -107,6 +107,10 @@ office = [
     # CSV and refuses XLSX with the `xlsx_write` capability, naming this extra.
     "openpyxl>=3.1",
 ]
+gis = [
+    # drawing_export_gis: the definition of every EPSG system and the area it is made for.
+    "pyproj>=3.6",
+]
 full = [
     # Same marker as `com` above, and for the same reason: `[full]` is the
     # extra this project recommends to contributors, and it was
@@ -115,12 +119,14 @@ full = [
     "Pillow>=10.0",
     "matplotlib>=3.8",
     "openpyxl>=3.1",
+    "pyproj>=3.6",
 ]
 
 [project.scripts]
 autocad-mcp = "cli:main"
+urban-cad-gis-mcp = "cli:main"
+# Its names up to 0.0.9 and up to 0.0.5.
 urban-cad-civil3d-mcp = "cli:main"
-# Its name up to 0.0.5.
 autocad-civil3d-mcp = "cli:main"
 # The name AutoCAD MCP Pro installs, so its client configs keep working.
 autocad-mcp-pro = "cli:main"
@@ -161,6 +167,7 @@ only-include = [
     "security_lisp.py",
     "policy.py",
     "http_guard.py",
+    "updates.py",
     "version.py",
     "backends",
     "engineering",
@@ -168,6 +175,7 @@ only-include = [
     "templates",
     "civil3d",
     "blender_link",
+    "arcgis_link",
 ]
 
 [tool.ruff]

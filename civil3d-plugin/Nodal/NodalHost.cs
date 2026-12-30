@@ -90,12 +90,13 @@ namespace Nodal.AcadMcp.Addin
                 reply["error"] = $"{e.Code}: {e.Message}" + (string.IsNullOrWhiteSpace(e.Detail) ? "" : " " + e.Detail);
             }
             if (rescue) return reply;
-            try { return Civil3DMcp.MainThread.Run(() => Finish(tool, desc.Mutating, args, reply)); }
+            try { return Civil3DMcp.MainThread.Run(() => Finish(tool, desc.Mutating, args, reply, client)); }
             catch (InvalidOperationException) { return reply; }      // a dialog the tool opened: its own reply still counts
         }
 
         private static JsonObject? Preflight(string tool, bool mutating, JsonObject? expectDoc, string client)
         {
+            Civil3DMcp.Activity.ActivityPanel.BeforeWork();
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return mutating ? Fail("No drawing is open in AutoCAD.") : null;
             var refusal = Civil3DMcp.DocIds.Check(doc, expectDoc);
@@ -110,16 +111,16 @@ namespace Nodal.AcadMcp.Addin
             if (refusal == null) return null;
             var reply = Fail(refusal);
             reply["doc"] = Civil3DMcp.DocIds.Meta(doc);
-            if (mutating) Civil3DMcp.Audit.Tool(doc, tool, new JsonObject(), reply);
+            if (mutating) Civil3DMcp.Audit.Tool(doc, tool, new JsonObject(), reply, client);
             return reply;
         }
 
-        private static JsonObject Finish(string tool, bool mutating, JsonObject args, JsonObject reply)
+        private static JsonObject Finish(string tool, bool mutating, JsonObject args, JsonObject reply, string client)
         {
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return reply;
             reply["doc"] = Civil3DMcp.DocIds.Meta(doc);
-            if (mutating) Civil3DMcp.Audit.Tool(doc, tool, args, reply);
+            if (mutating) Civil3DMcp.Audit.Tool(doc, tool, args, reply, client);
             return reply;
         }
 

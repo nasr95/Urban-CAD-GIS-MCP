@@ -33,7 +33,7 @@ def _constant(name: str) -> str:
 def test_it_installs_this_version() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     assert _constant("Version") == pyproject["project"]["version"]
-    for name in ("PluginSha", "UvSha"):
+    for name in ("PluginSha", "ArcGISSha", "UvSha"):
         assert re.fullmatch(r"[0-9a-f]{64}", _constant(name))
 
 
@@ -99,7 +99,7 @@ def test_desktop_settings_keep_everything_else(machine) -> None:
     path.write_text(json.dumps(before, ensure_ascii=False), encoding="utf-8")
     machine("Get-DesktopSettings | ForEach-Object { Set-JsonEntry $_ }")
     after = json.loads(path.read_text(encoding="utf-8"))
-    ours = after["mcpServers"].pop("urban-cad-civil3d")
+    ours = after["mcpServers"].pop("urban-cad-gis")
     before["mcpServers"].pop("urban-cad-civil3d")
     assert after == before
     assert ours["command"].endswith(rf".urban-cad-mcp\{_constant('Version')}\bin\autocad-mcp.exe")
@@ -136,17 +136,17 @@ def test_codex_settings_keep_everything_else(machine) -> None:
     path.write_text(
         '# تعليق\nmodel = "x"\n\n[mcp_servers.urban-cad-civil3d]\ncommand = "uvx"\n'
         '[mcp_servers.urban-cad-civil3d.env]\nCAD_VERSION = "2026"\n\n'
-        '[mcp_servers.urban-cad-civil3d-other]\ncommand = "keep"\n\n[projects.\'d:\\a\']\ntrust = "yes"\n',
+        '[mcp_servers.urban-cad-gis-other]\ncommand = "keep"\n\n[projects.\'d:\\a\']\ntrust = "yes"\n',
         encoding="utf-8",
     )
     machine("Get-CodexSettings | ForEach-Object { Set-TomlEntry $_; Set-TomlEntry $_ }")
     text = path.read_text(encoding="utf-8")
     after = tomllib.loads(text)
-    ours = after["mcp_servers"].pop("urban-cad-civil3d")
+    ours = after["mcp_servers"].pop("urban-cad-gis")
     assert text.startswith("# تعليق\n")
     assert after == {
         "model": "x",
-        "mcp_servers": {"urban-cad-civil3d-other": {"command": "keep"}},
+        "mcp_servers": {"urban-cad-gis-other": {"command": "keep"}},
         "projects": {"d:\\a": {"trust": "yes"}},
     }
     assert ours["command"].startswith(str(machine.home))
@@ -184,10 +184,10 @@ def test_it_does_not_take_the_modules_of_powershell_7() -> None:
 def test_a_failed_download_stops_before_the_settings(machine) -> None:
     said = machine(
         "function Install-Uv { 'x' }; function Install-Server { throw 'net' }; "
-        "function Install-Plugin { throw 'ran' }; function Install-BlenderAddon { throw 'ran' }; function Connect-Assistants { throw 'ran' }; "
+        "function Install-Plugin { throw 'ran' }; function Install-BlenderAddon { throw 'ran' }; function Install-ArcGISAddin { throw 'ran' }; function Connect-Assistants { throw 'ran' }; "
         "$s = New-State; Invoke-Setup $s; ($s.Steps | ForEach-Object { $_.Status }) -join ' '; $s.Result"
     )
-    assert said.split() == ["ok", "fail", "skip", "skip", "skip", "fail"]
+    assert said.split() == ["ok", "fail", "skip", "skip", "skip", "skip", "fail"]
 
 
 @windows_only
@@ -259,14 +259,14 @@ def test_two_installations_wait_for_each_other(machine) -> None:
     step = (
         f"{{ [IO.File]::AppendAllText('{marks}', \"$PID \"); Start-Sleep -Milliseconds 700; 'x' }}"
     )
-    names = ("Uv", "Server", "Plugin", "BlenderAddon")
+    names = ("Uv", "Server", "Plugin", "BlenderAddon", "ArcGISAddin")
     code = "; ".join(f"function Install-{name} {step}" for name in names)
     code += f"; function Connect-Assistants {step}; $s = New-State; Invoke-Setup $s; $s.Result"
     with ThreadPoolExecutor(2) as pool:
         assert list(pool.map(machine, [code, code])) == ["ok", "ok"]
     order = marks.read_text(encoding="utf-8").split()
-    assert len(order) == 10
-    assert len(set(order[:5])) == 1 and len(set(order[5:])) == 1, order
+    assert len(order) == 12
+    assert len(set(order[:6])) == 1 and len(set(order[6:])) == 1, order
 
 
 @windows_only
@@ -280,3 +280,18 @@ def test_each_run_outside_has_its_own_files(machine) -> None:
     with ThreadPoolExecutor(2) as pool:
         said = [text.split() for text in pool.map(machine, [code, code])]
     assert [text[:3] for text in said] == [["7", "hello", "/quiet"]] * 2
+
+
+@windows_only
+@pytest.mark.parametrize(
+    ("release", "expected"), [("", "-"), ("[version]'3.2'", "-"), ("[version]'3.3'", "تم"), ("[version]'3.10'", "تم")]
+)  # fmt: skip
+def test_the_arcgis_add_in_goes_where_arcgis_pro_looks(machine, release, expected) -> None:
+    folder = machine.home / "Documents" / "addin"
+    said = machine(
+        f"function Get-ArcGISPro {{ {release} }}; function Get-AddinFolder {{ '{folder}' }}; "
+        "function Get-VerifiedFile($url, $sha, $path) { New-Item -Force $path -Value 'x' | Out-Null }; "
+        "Install-ArcGISAddin"
+    )
+    assert said.startswith(expected)
+    assert (folder / "UrbanCadArcGIS.esriAddinX").exists() == (expected == "تم")

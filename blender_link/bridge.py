@@ -78,9 +78,9 @@ def instances(timeout: float = 3.0) -> list[dict]:
 def not_here() -> UnsupportedCapabilityError:
     return UnsupportedCapabilityError(
         "blender",
-        "no open Blender answers. Open Blender with the add-on 'Urban Cad_Civil3D link' on "
+        "no open Blender answers. Open Blender with the add-on 'Urban CAD-GIS link' on "
         "(3D View, sidebar N, CAD link). Not installed yet: the zip is on the project's releases "
-        "page, and `urban-cad-civil3d-mcp blender-addon` writes it too. A saved "
+        "page, and `urban-cad-gis-mcp blender-addon` writes it too. A saved "
         "Blender file needs none of this: drawing_export_blender",
     )
 

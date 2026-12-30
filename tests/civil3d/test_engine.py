@@ -397,6 +397,7 @@ def _client(port, token_file, **env):
         env={
             **os.environ,
             "PLUGIN_TOOLS": "on",
+            "CIVIL3D_MCP_PANEL": "0",
             "DISCOVERY_MODE": "off",
             "AUTOCAD_MCP_BACKEND": "ezdxf",
             "CIVIL3D_MCP_PORT": str(port),

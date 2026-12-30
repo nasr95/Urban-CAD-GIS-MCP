@@ -10,7 +10,7 @@ if /i "%~1"=="/quiet" set "SETUP_STYLE=Normal"
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle %SETUP_STYLE% -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($env:SETUP_FILE, [Text.Encoding]::UTF8)))"
 exit /b %errorlevel%
 #>
-# Urban Cad_Civil3D MCP: the whole installation in one file. An assistant runs it with /quiet (text only, exit code
+# Urban CAD-GIS MCP: the whole installation in one file. An assistant runs it with /quiet (text only, exit code
 # 0 done, 1 not complete, 2 a program must be closed first); a double click opens a window with one button.
 # The lines above are a batch file that hands this same file to Windows PowerShell 5.1; the rest is PowerShell. They
 # empty PSModulePath, because the one PowerShell 7 passes on hides some of the commands of 5.1.
@@ -18,22 +18,26 @@ exit /b %errorlevel%
 #   %USERPROFILE%\.urban-cad-mcp                    its own uv, the server, the log
 #   %APPDATA%\Autodesk\ApplicationPlugins           the Civil 3D plugin (through the plugin's own install.ps1)
 #   the user's extensions of every Blender from 4.2 (through Blender's own command)
+#   Documents\ArcGIS\AddIns\ArcGISPro             the ArcGIS Pro add-in, for release 3.3 or later
 #   the MCP settings of Claude Desktop, Codex and Claude Code: one entry each, after a backup copy
 # SETUP_MODE=library only defines the functions (the window's worker and the tests use that).
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Version = '0.0.9'
-$PluginSha = 'a117067fd9b4c98e2854578435d87a76274e6c53d70a917f7828bf0908382c4c'  # bundle.ps1 writes it
+$Version = '0.1.0'
+$PluginSha = '154b7da4c54ed6abd634e66851346dc82edea578d5deaff17ff2bc561101980e'  # bundle.ps1 writes it
+$ArcGISSha = '155fc1db745f45b78a0f7f84fc2c114b794c8f96244ae32b530dac89abde730b'  # and this
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 
-$Repo = 'https://github.com/nasr95/Urban-Cad_Civil3D-MCP'
+$Repo = 'https://github.com/nasr95/Urban-CAD-GIS-MCP'
 $PluginUrl = "$Repo/releases/download/v$Version/civil3d-plugin-$Version.zip"
+$ArcGISUrl = "$Repo/releases/download/v$Version/arcgis-addin-$Version.esriAddinX"
 $UvUrl = "https://github.com/astral-sh/uv/releases/download/$UvVersion/uv-x86_64-pc-windows-msvc.zip"
-$Package = "urban-cad-civil3d-mcp[com,pdf,office] @ $Repo/archive/refs/tags/v$Version.zip"
-$Entry = 'urban-cad-civil3d'
+$Package = "urban-cad-gis-mcp[com,pdf,office,gis] @ $Repo/archive/refs/tags/v$Version.zip"
+$Entry = 'urban-cad-gis'
+$OldEntry = 'urban-cad-civil3d'  # its name up to 0.0.9: moved to the new one, or both would run
 
 # Outside AppData: Store apps such as Claude Desktop see a private copy of that. One folder per version, so an update
 # never touches the files of a server that is running.
@@ -44,7 +48,7 @@ $ServerExe = "$ServerHome\bin\autocad-mcp.exe"
 $LogFile = "$Root\setup.log"
 $Utf8 = New-Object Text.UTF8Encoding $false
 
-$StepNames = @('تجهيز المتطلبات', 'تنزيل الأداة وفحصها', 'إضافة Civil 3D', 'إضافة Blender', 'الربط ببرنامج الذكاء الاصطناعي')
+$StepNames = @('تجهيز المتطلبات', 'تنزيل الأداة وفحصها', 'إضافة Civil 3D', 'إضافة Blender', 'إضافة ArcGIS Pro', 'الربط ببرنامج الذكاء الاصطناعي')
 
 function Write-Log([string]$text) {
     New-Item -ItemType Directory -Force $Root | Out-Null
@@ -203,7 +207,7 @@ function Get-Blenders {
 function Install-BlenderAddon {
     $blenders = @(Get-Blenders)
     if (-not $blenders) { return '-لم نجد Blender 4.2 أو أحدث، والأداة تعمل بدونه' }
-    $run = Invoke-Native "$ServerHome\bin\urban-cad-civil3d-mcp.exe" @('blender-addon', '--out', "$Root\download") 2
+    $run = Invoke-Native "$ServerHome\bin\urban-cad-gis-mcp.exe" @('blender-addon', '--out', "$Root\download") 2
     $zip = Get-Item "$Root\download\blender-addon-*.zip" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
     if ($run.Code -ne 0 -or -not $zip) { throw 'ملف إضافة Blender لم يتجهز.' }
     foreach ($blender in $blenders) {
@@ -212,6 +216,35 @@ function Install-BlenderAddon {
     }
     Remove-Item -LiteralPath "$Root\download" -Recurse -Force
     "تم، لإصدار $(($blenders | ForEach-Object Version) -join ' و')"
+}
+
+function Get-ArcGISPro {
+    # The release of ArcGIS Pro on this machine, for everyone or for this user only.
+    foreach ($key in 'HKLM:\SOFTWARE\ESRI\ArcGISPro', 'HKCU:\SOFTWARE\ESRI\ArcGISPro') {
+        $found = (Get-ItemProperty $key -ErrorAction SilentlyContinue).Version
+        if ($found -match '^\d+\.\d+') { return [version]$Matches[0] }
+    }
+}
+
+function Get-AddinFolder { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'ArcGIS\AddIns\ArcGISPro\{7D6A0C52-3E1B-4F0C-9B7B-5A2C1E8F4D10}' }
+
+function Install-ArcGISAddin {
+    $release = Get-ArcGISPro
+    if (-not $release) { return '-لم نجد ArcGIS Pro، والأداة تعمل بدونه' }
+    if ($release -lt [version]'3.3') { return "-إصدار ArcGIS Pro لديك $release، والإضافة تحتاج 3.3 أو أحدث" }
+    $file = "$Root\download\UrbanCadArcGIS.esriAddinX"
+    Get-VerifiedFile $ArcGISUrl $ArcGISSha $file
+    $folder = Get-AddinFolder
+    try {
+        New-Item -ItemType Directory -Force $folder | Out-Null
+        Copy-Item -LiteralPath $file $folder -Force
+    } catch {
+        Write-Log "the ArcGIS Pro add-in was not copied: $_"
+        throw 'لم نستطع الكتابة في مجلد المستندات. ربما تمنعها حماية المجلدات في Windows Security.'
+    }
+    Remove-Item -LiteralPath "$Root\download" -Recurse -Force
+    $open = if (Get-Process ArcGISPro -ErrorAction SilentlyContinue) { '. أغلق ArcGIS Pro وافتحه لتظهر' } else { '' }
+    "تم، لإصدار $release$open"
 }
 
 function Save-Settings([string]$path, [string]$text) {
@@ -233,8 +266,11 @@ function Set-JsonEntry([string]$path) {
     }
     if (-not $settings.mcpServers) { $settings | Add-Member mcpServers (New-Object PSObject) -Force }
     $values = [ordered]@{ DISCOVERY_MODE = 'search' }
-    $old = $settings.mcpServers.$Entry
-    if ($old.env) { $old.env.PSObject.Properties | ForEach-Object { $values[$_.Name] = $_.Value } }
+    foreach ($name in $OldEntry, $Entry) {
+        $old = $settings.mcpServers.$name
+        if ($old.env) { $old.env.PSObject.Properties | ForEach-Object { $values[$_.Name] = $_.Value } }
+    }
+    $settings.mcpServers.PSObject.Properties.Remove($OldEntry)
     $settings.mcpServers | Add-Member $Entry ([pscustomobject]@{ command = $ServerExe; args = @(); env = [pscustomobject]$values }) -Force
     Save-Settings $path ($settings | ConvertTo-Json -Depth 100)
 }
@@ -244,7 +280,7 @@ function Set-TomlEntry([string]$path) {
     $text = ''
     if (Test-Path -LiteralPath $path) { $text = [IO.File]::ReadAllText($path) }
     if ($text -match '(?m)^\s*mcp_servers\s*=') { throw "أضف الأداة يدويًا إلى: $path" }
-    $name = [regex]::Escape($Entry)
+    $name = "(?:$([regex]::Escape($Entry))|$([regex]::Escape($OldEntry)))"
     $kept = New-Object Collections.Generic.List[string]
     $ours = New-Object Collections.Generic.List[string]
     $inside = $false
@@ -283,13 +319,14 @@ function Get-ClaudeCode {
 
 function Add-ClaudeCode([string]$claude) {
     $plugins = "$env:USERPROFILE\.claude\plugins\installed_plugins.json"
-    if ((Test-Path $plugins) -and [IO.File]::ReadAllText($plugins).Contains('urban-cad-civil3d-mcp@')) { return }
+    if ((Test-Path $plugins) -and [IO.File]::ReadAllText($plugins) -match 'urban-cad-(gis|civil3d)-mcp@') { return }
     $values = @('-e', 'DISCOVERY_MODE=search')
     try {
-        $old = ([IO.File]::ReadAllText("$env:USERPROFILE\.claude.json") | ConvertFrom-Json).mcpServers.$Entry
+        $all = ([IO.File]::ReadAllText("$env:USERPROFILE\.claude.json") | ConvertFrom-Json).mcpServers
+        $old = if ($all.$Entry) { $all.$Entry } else { $all.$OldEntry }
         if ($old.env.CAD_VERSION) { $values += '-e', "CAD_VERSION=$($old.env.CAD_VERSION)" }
     } catch { Write-Log "the old Claude Code entry was not read: $_" }
-    [void](Invoke-Native $claude @('mcp', 'remove', $Entry, '-s', 'user') 2)
+    foreach ($name in $Entry, $OldEntry) { [void](Invoke-Native $claude @('mcp', 'remove', $name, '-s', 'user') 2) }
     $run = Invoke-Native $claude (@('mcp', 'add', $Entry, '-s', 'user') + $values + @('--', $ServerExe)) 2
     if ($run.Code -ne 0) { throw 'أمر الربط لم ينجح' }
 }
@@ -379,7 +416,7 @@ function Invoke-Setup($state) {
 function Invoke-Steps($state) {
     # Runs the steps. $state.Steps[i] = @{ Status; Text }; Status: wait, run, ok, skip, warn, fail.
     Write-Log "setup $Version started"
-    $actions = { Install-Uv }, { Install-Server }, { Install-Plugin }, { Install-BlenderAddon }, { Connect-Assistants }
+    $actions = { Install-Uv }, { Install-Server }, { Install-Plugin }, { Install-BlenderAddon }, { Install-ArcGISAddin }, { Connect-Assistants }
     $ready = $true
     for ($i = 0; $i -lt $StepNames.Count; $i++) {
         if (-not $ready) { $state.Steps[$i] = @{ Status = 'skip'; Text = 'لم تبدأ' }; continue }
@@ -417,7 +454,7 @@ function Show-Window {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     [Windows.Forms.Application]::EnableVisualStyles()
     $rtl = [Windows.Forms.MessageBoxOptions]'RtlReading, RightAlign'
-    $title = 'تركيب Urban Cad_Civil3D MCP'
+    $title = 'تركيب Urban CAD-GIS MCP'
     $marks = @{ wait = '○'; run = '◌'; ok = '✔'; skip = '–'; warn = '!'; fail = '✖' }
     $colors = @{ wait = 'Gray'; run = 'RoyalBlue'; ok = 'ForestGreen'; skip = 'DimGray'; warn = 'DarkOrange'; fail = 'Firebrick' }
 
@@ -426,7 +463,7 @@ function Show-Window {
         FormBorderStyle = 'FixedSingle'; MaximizeBox = $false; BackColor = 'White'
         AutoScaleMode = 'Dpi'; Font = New-Object Drawing.Font 'Segoe UI', 10
     }
-    $form.ClientSize = New-Object Drawing.Size 620, 516
+    $form.ClientSize = New-Object Drawing.Size 620, 562
     function Add-Label($text, $x, $y, $w, $h, $size = 10, $style = 'Regular') {
         $label = New-Object Windows.Forms.Label -Property @{
             Text = $text; Location = New-Object Drawing.Point $x, $y; Size = New-Object Drawing.Size $w, $h
@@ -435,7 +472,7 @@ function Show-Window {
         $form.Controls.Add($label)
         $label
     }
-    [void](Add-Label 'أداة الأوتوكاد والسيفيل وبلندر للذكاء الاصطناعي' 24 18 572 32 14 'Bold')
+    [void](Add-Label 'أداة الأوتوكاد والسيفيل وبلندر وArcGIS للذكاء الاصطناعي' 24 18 572 32 14 'Bold')
     [void](Add-Label "اضغط «ابدأ التركيب» وانتظر. يحتاج إنترنت، وقد يأخذ عدة دقائق. الإصدار $Version" 24 54 572 24)
     $icons = @(); $texts = @()
     for ($i = 0; $i -lt $StepNames.Count; $i++) {
@@ -444,11 +481,11 @@ function Show-Window {
         [void](Add-Label $StepNames[$i] 62 $y 534 22 10.5 'Bold')
         $texts += Add-Label '' 62 ($y + 22) 534 24 9
     }
-    $bar = New-Object Windows.Forms.ProgressBar -Property @{ Location = New-Object Drawing.Point 24, 350; Size = New-Object Drawing.Size 572, 8; Style = 'Blocks'; MarqueeAnimationSpeed = 25 }
+    $bar = New-Object Windows.Forms.ProgressBar -Property @{ Location = New-Object Drawing.Point 24, 396; Size = New-Object Drawing.Size 572, 8; Style = 'Blocks'; MarqueeAnimationSpeed = 25 }
     $form.Controls.Add($bar)
-    $final = Add-Label '' 24 366 572 92 10
-    $start = New-Object Windows.Forms.Button -Property @{ Text = 'ابدأ التركيب'; Location = New-Object Drawing.Point 24, 464; Size = New-Object Drawing.Size 170, 38 }
-    $details = New-Object Windows.Forms.Button -Property @{ Text = 'ملف التفاصيل'; Location = New-Object Drawing.Point 204, 464; Size = New-Object Drawing.Size 130, 38; Visible = $false }
+    $final = Add-Label '' 24 412 572 92 10
+    $start = New-Object Windows.Forms.Button -Property @{ Text = 'ابدأ التركيب'; Location = New-Object Drawing.Point 24, 510; Size = New-Object Drawing.Size 170, 38 }
+    $details = New-Object Windows.Forms.Button -Property @{ Text = 'ملف التفاصيل'; Location = New-Object Drawing.Point 204, 510; Size = New-Object Drawing.Size 130, 38; Visible = $false }
     $form.Controls.AddRange(@($start, $details))
     $form.AcceptButton = $start
     $ui = @{ State = $null; Shell = $null }

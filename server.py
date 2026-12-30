@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import copy
 import json
 import logging
 import math
@@ -35,6 +36,7 @@ from pydantic import Field
 import config
 import http_guard
 import policy
+import updates
 from backends.base import (
     LINEWEIGHT_HELP,
     LINEWEIGHT_LAYER_NOTE,
@@ -51,6 +53,7 @@ from backends.operations import (
     RequiresReconcileError,
 )
 from backends.session_metrics import SESSION_METRICS, result_text_bytes
+from civil3d import activity
 from discovery.aliases import aliases_for, tools_for_command
 from discovery.descriptions import record_wire_description
 from engineering.errors import (
@@ -83,6 +86,7 @@ from security import (
     KINDS_DRAWING,
     KINDS_DWG,
     KINDS_DXF,
+    KINDS_GIS,
     KINDS_IMAGE,
     KINDS_PDF,
     KINDS_REPORT,
@@ -194,6 +198,7 @@ async def autocad_lifespan(server):
     # (backends/journal_store.py). It never fails startup: a refused folder or
     # an unusable file leaves it in memory, reported by system_status.state_store.
     operations = open_journal(is_read_only=_read_only_tool)
+    updates.start()
     # 1.8-04: saves a dead process left half done are resolved before any
     # call (backends/atomic_write.py); system_status reports them.
     save_recovery = _resolve_interrupted_saves()
@@ -294,12 +299,18 @@ class AuditMiddleware(Middleware):
             context.message.name, dict(getattr(context.message, "arguments", None) or {})
         )
         start = time.monotonic()
+        shown = _activity_step(tool_name, _backend_name_or_none(context))
         try:
             result = await self._journalled(context, call_next)
         except BaseException as exc:
             _count_call(context, tool_name, start, None, exc)
+            if shown is not None:
+                stopped = isinstance(exc, asyncio.CancelledError)
+                shown.end("cancelled" if stopped else "failed", None if stopped else str(exc))
             raise
         _count_call(context, tool_name, start, result, None)
+        if shown is not None:
+            shown.end(*_activity_outcome(tool_name, result))
         return result
 
     async def _journalled(self, context: MiddlewareContext, call_next):
@@ -485,6 +496,7 @@ _STATE_OF_KIND = {
     # K1: no route converted the DWG; nothing was opened.
     "dwg_conversion_failed": "refused",
     "blender_failed": "failed",
+    "arcgis_failed": "failed",
     # #29: the expression ran and raised / AutoCAD never ran it.
     "lisp_runtime_error": "failed",
     "lisp_not_executed": "refused",
@@ -541,6 +553,27 @@ def _metrics_payload(ctx, backend) -> dict:
             else "no backend"
         )
     return payload
+
+
+def _activity_step(tool: str, backend: str | None, **position) -> activity.Step | None:
+    """The line of the panel in Civil 3D for this call, or None when it does not belong there."""
+    if not activity.NOTIFIER.enabled or not activity.shows(tool, backend, PLUGIN_TOOL_NAMES):
+        return None
+    return activity.Step(tool, **position)
+
+
+def _activity_outcome(tool: str, result) -> tuple[str, str | None]:
+    """``(state, error)`` for the panel, with cad_batch's own rule for an ``ok: False``."""
+    payload = getattr(result, "structured_content", None)
+    payload = payload if isinstance(payload, dict) else {}
+    declined = payload.get("ok") is False and tool not in _batch_read_only_tools()
+    if not getattr(result, "is_error", False) and not declined:
+        return "done", None
+    if tool == "cad_batch" and "failed" in payload:
+        undone = (payload.get("atomicity") or {}).get("rolled_back")
+        text = f"{payload['failed']} of {payload.get('steps')} steps failed"
+        return "failed", text + ("; every step was undone" if undone else "")
+    return "failed", str(payload.get("message") or payload.get("error") or "The tool declined")
 
 
 def _lifespan_context_or_none(context) -> dict | None:
@@ -677,8 +710,8 @@ def _change_mark(backend, tool: str):
     """
     if tool == "cad_batch" or backend is None or not _mutating_tool(tool):
         return None
-    # it ran in the plugin's AutoCAD or in Blender, not in this backend's document
-    if tool in PLUGIN_TOOL_NAMES or tool in BLENDER_TOOL_NAMES:
+    # it ran in the plugin's AutoCAD, in Blender or in ArcGIS Pro, not in this backend's document
+    if tool in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES:
         return None
     marker = getattr(backend, "change_mark", None)
     if not callable(marker):
@@ -772,8 +805,8 @@ def _timeout_kind(backend, operation_id: str, tool: str) -> str | None:
 def _interrupted_state(backend, operation_id: str, tool: str) -> str:
     """A cancelled call: ``unknown_commit`` when a write's worker ran on, else ``cancelled``."""
     ran_on = _worker_outcome(backend, operation_id) in _RAN_PAST_THE_CALLER
-    # the plugin, and Blender, finish a request they were sent
-    ran_on = ran_on or tool in PLUGIN_TOOL_NAMES or tool in BLENDER_TOOL_NAMES
+    # the plugin, Blender and ArcGIS Pro finish a request they were sent
+    ran_on = ran_on or tool in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
     if ran_on and not _read_only_tool(tool):
         return "unknown_commit"
     return "cancelled"
@@ -898,6 +931,40 @@ def _backend_name_or_none(context) -> str | None:
         return getattr(backend, "name", None)
     except Exception:  # a label is never worth breaking a refusal over
         return None
+
+
+class UpdateNoticeMiddleware(Middleware):
+    """Put the news of a release beside a tool's answer, once a day (``updates.py``).
+
+    Outermost, so the journal keeps the answer without it. In both places: some clients give the model the structured
+    content only, others the text only.
+    """
+
+    async def on_call_tool(self, context: MiddlewareContext, call_next):
+        outer = (
+            CURRENT_OPERATION.get() is None
+        )  # a batch step's answer is not what the assistant reads
+        result = await call_next(context)
+        tool = _effective_tool(
+            context.message.name, dict(getattr(context.message, "arguments", None) or {})
+        )
+        if not outer or tool == "system_update" or getattr(result, "is_error", False):
+            return result
+        try:
+            news = updates.notice()
+        except Exception as exc:  # news is never worth breaking an answer over
+            log.debug("No update notice: %s", exc)
+            return result
+        if news is None:
+            return result
+        from mcp.types import TextContent
+
+        text = json.dumps({"update_available": news}, ensure_ascii=False)
+        told = copy.copy(result)
+        told.content = [*result.content, TextContent(type="text", text=text)]
+        if isinstance(result.structured_content, dict):
+            told.structured_content = {**result.structured_content, "update_available": news}
+        return told
 
 
 class CapabilityRefusalMiddleware(Middleware):
@@ -1143,7 +1210,7 @@ def _refresh_server_instructions() -> str:
 
 
 #: The name a client shows for this server, and the version beside it.
-SERVER_NAME = "Urban Cad_Civil3D MCP"
+SERVER_NAME = "Urban CAD-GIS MCP"
 
 mcp = FastMCP(
     name=SERVER_NAME,
@@ -1153,6 +1220,7 @@ mcp = FastMCP(
     lifespan=autocad_lifespan,
 )
 
+mcp.add_middleware(UpdateNoticeMiddleware())
 mcp.add_middleware(ErrorHandlingMiddleware())
 mcp.add_middleware(AuditMiddleware())
 mcp.add_middleware(TimingMiddleware())
@@ -1257,6 +1325,7 @@ def _apply_discovery_mode(mode: str | None = None) -> str:
             score_of=_plugin_search_score,
             civil=bool(globals().get("PLUGIN_TOOL_NAMES") or globals().get("CIVIL_COM_TOOL_NAMES")),
             blender=bool(globals().get("BLENDER_TOOL_NAMES")),
+            arcgis=bool(globals().get("ARCGIS_TOOL_NAMES")),
         )
         _warn_unknown_pins()
         mcp.add_transform(_discovery_transform)
@@ -2006,6 +2075,8 @@ PLUGIN_TOOL_NAMES: set[str] = set()
 CIVIL_COM_TOOL_NAMES: set[str] = set()
 #: The ``blender_*`` tools (``blender_link/``), which work in the open Blender through its add-on.
 BLENDER_TOOL_NAMES: set[str] = set()
+#: The ``arcgis_*`` tools (``arcgis_link/``), which work in the open ArcGIS Pro through its add-in.
+ARCGIS_TOOL_NAMES: set[str] = set()
 PACK_TOOL_NAMES: dict[str, frozenset[str]] = {
     "pid": frozenset(
         {
@@ -2243,7 +2314,7 @@ async def _apply_tool_profile(profile: str | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# ── SECTION 1: Drawing Management (13 tools) ────────────────────────────────
+# ── SECTION 1: Drawing Management (15 tools) ────────────────────────────────
 # ---------------------------------------------------------------------------
 
 
@@ -2664,6 +2735,114 @@ async def drawing_export_blender(
     )
 
 
+@cad_tool(
+    summary="Write the plan as GIS layers (GeoPackage) for ArcGIS Pro or QGIS, after a review.",
+    cost="mutate",
+)
+@mcp.tool(
+    annotations={"title": "Export to GIS", "destructiveHint": False},
+    tags={"drawing", "export"},
+)
+async def drawing_export_gis(
+    epsg: Annotated[
+        int,
+        "EPSG number of the drawing's coordinate system (32637: WGS 84 / UTM 37N). Ask the user, never guess",
+    ],
+    output: Annotated[str | None, ".gpkg to write. Omit to only review the plan"] = None,
+    layers: Annotated[
+        dict[str, list[str]] | None,
+        "Layers of each class (plot, building, road, paving, green, water, tree), * allowed: {'plot': ['PLOTS']}. "
+        "Omit to guess from the names",
+    ] = None,
+    unit: Annotated[
+        str | None, "Unit of the drawing (m, cm, mm, ft, in) when it does not state one"
+    ] = None,
+    ignore_problems: Annotated[
+        bool, "Write in spite of problems; only after the user agreed"
+    ] = False,
+    ctx: Context = None,
+) -> dict:
+    """Write the open plan as GIS layers in one GeoPackage: plots, buildings, roads, paving, green, water, trees.
+
+    Features keep handle, CAD layer, area and perimeter (m), and plots and buildings the texts inside them (`label`).
+    The drawing is not changed. A problem stops the export: `not_closed`, `crosses_itself`, `plots_overlap`, or
+    coordinates outside the system's area. A wrong UTM zone goes unnoticed: have the user confirm the place `middle`
+    names. Civil 3D parcel objects are not read.
+    """
+    from engineering.gis.export import export_gis
+
+    target = validate_path(output, allow_write=True, kinds=KINDS_GIS) if output else None
+    await ctx.info(f"GIS export: {target or 'review only'}")
+    return await export_gis(
+        _backend(ctx),
+        str(target) if target else None,
+        epsg,
+        layers=layers,
+        unit=unit,
+        ignore_problems=ignore_problems,
+    )
+
+
+def _sheet_origin(x: float | None, y: float | None) -> tuple[float, float] | None:
+    return None if x is None and y is None else (x or 0.0, y or 0.0)
+
+
+async def _sheet_reports(backend, layouts: list[str] | None) -> list[dict]:
+    """The check of each named paper-space layout (of every one when None); Model and unknown names are left out."""
+    from engineering.sheet.check import check_sheet
+    from engineering.understand.snapshot import take_snapshot
+
+    wanted = None if layouts is None else {str(name).strip().casefold() for name in layouts}
+    setups = [
+        row
+        for row in await backend.page_setup_list()
+        if wanted is None or row["layout"].casefold() in wanted
+    ]
+    if not setups:
+        return []
+    snap = await take_snapshot(backend)
+    return [await asyncio.to_thread(check_sheet, snap, setup) for setup in setups]
+
+
+async def _refuse_unready_sheets(backend, layouts: list[str] | None) -> None:
+    from engineering.errors import InvalidArgsError
+    from engineering.sheet.check import first_words
+
+    bad = [report for report in await _sheet_reports(backend, layouts) if not report["ready"]]
+    if bad:
+        raise InvalidArgsError(
+            "nothing was plotted. "
+            + "; ".join(first_words(report) for report in bad[:5])
+            + ". layout_check lists every problem; correct them, or ask the user and pass ignore_problems=True."
+        )
+
+
+@cad_tool(
+    summary="Check a sheet before printing: what the paper cuts, texts and viewports on each other.",
+    cost="read",
+)
+@mcp.tool(
+    annotations={"title": "Layout: Check Before Printing", "readOnlyHint": True},
+    tags={"layout", "validation"},
+)
+async def layout_check(
+    layout: Annotated[
+        str | None, "Paper-space layout to check; omit for every sheet of the drawing"
+    ] = None,
+    ctx: Context = None,
+) -> dict:
+    """Whether a sheet is fit to print, and what is wrong where.
+
+    Problems, which also stop `drawing_export_pdf` and `batch_plot`: `cut_by_the_paper`, `text_over_text`,
+    `viewports_overlap` (a key map inside a larger view is fine). Warnings stop nothing. Text sizes are estimates, and
+    slanted texts and what is inside a block are not compared: look at the sheet as well.
+    """
+    reports = await _sheet_reports(_backend(ctx), None if layout is None else [layout])
+    if layout is not None and not reports:
+        raise ToolError(f"layout_check: no paper-space layout {layout!r}")
+    return {"ok": True, "ready": all(r["ready"] for r in reports), "sheets": reports}
+
+
 @cad_tool(summary="Plot the drawing, or one paper-space layout, to PDF.", cost="mutate")
 @mcp.tool(
     annotations={"title": "Export PDF"},
@@ -2676,10 +2855,18 @@ async def drawing_export_pdf(
         "Paper-space layout to plot (default: model space). COM plots the layout "
         "natively incl. viewport content; ezdxf renders the layout's own entities.",
     ] = None,
+    ignore_problems: Annotated[
+        bool, "Plot in spite of `layout_check`; only after the user agreed"
+    ] = False,
     ctx: Context = None,
 ) -> dict:
-    """Export the current drawing (or a paper-space layout) to PDF."""
+    """Export the current drawing (or a paper-space layout) to PDF.
+
+    A layout with a `layout_check` problem is not plotted.
+    """
     validated = validate_path(path, allow_write=True, kinds=KINDS_PDF)
+    if layout and not ignore_problems:
+        await _refuse_unready_sheets(_backend(ctx), [layout])
     await ctx.info(f"Exporting PDF: {validated}")
     await ctx.report_progress(0, 100)
     result = await _backend(ctx).drawing_export_pdf(str(validated), layout=layout)
@@ -5576,10 +5763,11 @@ def _batch_plugin_write_problem(name: str, requested: str) -> str | None:
     The plugin edits the drawing outside this backend, so no checkpoint of ours
     is known to cover it: the caller has to say what a failure leaves behind.
     """
-    if name in BLENDER_TOOL_NAMES:
+    if name in BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES:
         if requested in ("auto", "rollback"):
+            where = "Blender scene" if name in BLENDER_TOOL_NAMES else "ArcGIS Pro project"
             return (
-                f"{name!r} changes the Blender scene, which rolling the drawing back does not undo. "
+                f"{name!r} changes the {where}, which rolling the drawing back does not undo. "
                 "Pass on_error='stop' to keep what ran before a failure."
             )
         return None
@@ -6008,7 +6196,10 @@ def _batch_row_handles(row: dict) -> list[str]:
     objects out: a live surface would read as missing. Those tools check their
     own handles.
     """
-    if row["tool"] in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES:
+    if (
+        row["tool"]
+        in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+    ):
         return []
     return _batch_literal_handles(row["_args"])
 
@@ -6760,7 +6951,8 @@ async def cad_batch(
                     detail = _validate_batch_args(tool.parameters or {}, args)
                     blocked = (
                         _batch_plugin_write_problem(name, mode)
-                        if name in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES and name not in read_only
+                        if name in PLUGIN_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+                        and name not in read_only
                         else None
                     )
                     if blocked:
@@ -7004,6 +7196,22 @@ async def cad_batch(
         return row
 
     async def _run_call(position: int, plan: dict, args: dict, item: int | None = None):
+        """Run one call of a step, shown in Civil 3D's panel: ``(row, structured, ok)``."""
+        shown = _activity_step(
+            plan["tool"], getattr(backend, "name", None), step=position + 1, steps=total
+        )
+        try:
+            row, structured, ok = await _run_step(position, plan, args, item)
+        except BaseException:
+            if shown is not None:
+                shown.end("cancelled")
+            raise
+        if shown is not None:
+            error = None if ok else (row.get("error") or {}).get("message")
+            shown.end("done" if ok else "failed", error)
+        return row, structured, ok
+
+    async def _run_step(position: int, plan: dict, args: dict, item: int | None = None):
         """Run one call of a step: ``(row, structured, ok)``."""
         nonlocal succeeded, failed, executed
         name = plan["tool"]
@@ -7135,7 +7343,11 @@ async def cad_batch(
             row["bind"] = plan["_bind"]
         row["status"] = "ok"
         # entity_get cannot give back what a Civil 3D or plugin tool says of an object
-        whole = verbose or name in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES
+        whole = (
+            verbose
+            or name
+            in PLUGIN_TOOL_NAMES | CIVIL_COM_TOOL_NAMES | BLENDER_TOOL_NAMES | ARCGIS_TOOL_NAMES
+        )
         row["result"] = _compact_batch_result(structured, whole)
         log.info("BATCH %d/%d %-38s ok", position + 1, total, name)
         return row, structured, True
@@ -8109,7 +8321,7 @@ async def drawing_history(
 
 
 # ---------------------------------------------------------------------------
-# ── SECTION 11: System (8 tools) ────────────────────────────────────────────
+# ── SECTION 11: System (9 tools) ────────────────────────────────────────────
 # ---------------------------------------------------------------------------
 
 
@@ -8577,6 +8789,31 @@ async def system_about(ctx: Context = None) -> dict:
     return out
 
 
+@cad_tool(
+    summary="Look for a new release of this server and its add-ons, or install it.",
+    cost="destructive",
+)
+@mcp.tool(
+    annotations={
+        "title": "Update This Server",
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "openWorldHint": True,
+    },
+    tags={"system"},
+)
+async def system_update(
+    install: Annotated[bool, "True only after the user said yes to updating"] = False,
+    ctx: Context = None,
+) -> dict:
+    """Without `install`: the newest release and its `news`, or how far a running update is.
+    With `install=true`: runs that release's setup file (server, add-ons, assistant settings).
+    `state`: `up_to_date`, `available`, `running`, `installed`, `close_first` (a program is
+    open, nothing changed), `incomplete`, `manual`. Follow `next`.
+    """
+    return await anyio.to_thread.run_sync(updates.install if install else updates.status)
+
+
 # ---------------------------------------------------------------------------
 # ── SECTION 12: Engineering Tools (deterministic CAD generators) ────────────
 # ---------------------------------------------------------------------------
@@ -8796,8 +9033,11 @@ async def titleblock_apply_iso_a3(
     sheet: Annotated[str, Field(default="1/1")] = "1/1",
     revision: Annotated[str, Field(default="A")] = "A",
     company: Annotated[str, Field(default="Anka-Makine")] = "Anka-Makine",
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None,
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         "Paper-space layout to draw the sheet on (create it with layout_create). "
@@ -8832,7 +9072,7 @@ async def titleblock_apply_iso_a3(
     return await apply_iso_a3_titleblock(
         backend,
         metadata=metadata,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         layout=layout or None,
     )
 
@@ -11384,6 +11624,9 @@ async def batch_plot(
     file_pattern: Annotated[
         str, "File name per sheet; {drawing} and {layout} are substituted."
     ] = "{drawing}-{layout}.pdf",
+    ignore_problems: Annotated[
+        bool, "Plot in spite of `layout_check`; only after the user agreed"
+    ] = False,
     ctx: Context = None,
 ) -> dict:
     """AutoCAD's PUBLISH for a PDF set, through `drawing_export_pdf(layout=…)`.
@@ -11392,6 +11635,8 @@ async def batch_plot(
     PDF that was written** (`/MediaBox`, points → mm), with `paper` naming the
     catalogue size it matches within 0.5 mm — so the sheet size is verified,
     never assumed. Model space is included only when named.
+
+    One sheet with a `layout_check` problem stops the whole set.
 
     Refused before any file is written: a format other than pdf, an empty
     `layouts` list, a layout that does not exist, a `file_pattern` containing a
@@ -11406,6 +11651,8 @@ async def batch_plot(
             f"batch_plot: format must be 'pdf' (got {format!r}); PDF is the only plot format"
         )
     destination = validate_path(output_dir, allow_write=True, kinds=DIRECTORY)
+    if not ignore_problems:
+        await _refuse_unready_sheets(_backend(ctx), layouts)
     await ctx.info(f"Batch plotting {layouts or 'every sheet'} to {destination}")
     try:
         return await _batch_plot(_backend(ctx), layouts, str(destination), file_pattern)
@@ -13276,11 +13523,10 @@ async def sheet_frame(
         ),
     ] = True,
     origin_x: Annotated[
-        float, Field(default=0.0, description="X of the sheet's lower-left corner (WCS).")
-    ] = 0.0,
-    origin_y: Annotated[
-        float, Field(default=0.0, description="Y of the sheet's lower-left corner (WCS).")
-    ] = 0.0,
+        float | None,
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         Field(
@@ -13310,7 +13556,7 @@ async def sheet_frame(
         orientation=orientation,
         zones=zones,
         marks=marks,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         layout=layout or None,
     )
 
@@ -13359,8 +13605,11 @@ async def titleblock_apply(
     marks: Annotated[
         bool, Field(default=False, description="Add the centring and trimming marks.")
     ] = False,
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None,
+        "X of the lower-left corner. Omit both: the paper's corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         Field(
@@ -13402,7 +13651,7 @@ async def titleblock_apply(
         _backend(ctx),
         size=size,
         metadata=metadata,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         orientation=orientation,
         projection=projection or None,
         frame=frame,
@@ -13443,8 +13692,10 @@ async def revision_add(
         str, Field(default="A3", description="Sheet the block is placed on: A4-A0.")
     ] = "A3",
     orientation: Annotated[str, Field(default="landscape")] = "landscape",
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None, "As given to the title block; omit both when it was placed without them"
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     cloud_segment: Annotated[
         float, Field(default=8.0, gt=0, description="Revision-cloud arc segment length (mm).")
     ] = 8.0,
@@ -13476,7 +13727,7 @@ async def revision_add(
         tags=tags or (),
         size=size,
         orientation=orientation,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         cloud_segment=cloud_segment,
         layout=layout or None,
     )
@@ -16290,6 +16541,7 @@ async def _guarded_run_async(transport=None, *args, **kwargs):
     if (transport in _HTTP_TRANSPORTS) or (kwargs.get("transport") in _HTTP_TRANSPORTS):
         host = _effective_http_host(kwargs)
         _validate_http_bind(host)
+        updates.here = False  # whoever is asking may be at another computer
         # 1.8-17: the request guard's Host check compares against this bind.
         http_guard.set_bind(host, _effective_http_port(kwargs))
     return await _orig_run_async(transport, *args, **kwargs)
@@ -16371,6 +16623,7 @@ def _register_plugin_tools() -> int:
         packs[next(pack for pack in catalog.PACKS if pack in tool.tags)].add(tool.name)
         PLUGIN_ALIASES[tool.name] = ToolAliases(acad=(), synonyms=catalog.synonyms(tool.name))
     PLUGIN_TOOL_NAMES.update(tool.name for tool in tools)
+    activity.NOTIFIER.enabled = config.settings.activity_panel
     PACK_TOOL_NAMES.update({pack: frozenset(names) for pack, names in packs.items()})
     TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, *catalog.PACKS)
     _apply_discovery_mode()
@@ -16404,12 +16657,9 @@ def _register_civil_com_tools() -> int:
 _register_civil_com_tools()
 
 
-def _register_blender_tools() -> int:
-    """Add the ``blender_*`` tools, unless ``BLENDER_TOOLS=off``."""
+def _register_link_tools(tools, names: set[str]) -> int:
+    """Add the tools of a program the user has open (``blender_link``, ``arcgis_link``)."""
     global TOOL_PACK_NAMES
-    if config.settings.blender_tools == "off":
-        return 0
-    from blender_link import tools
     from discovery.aliases import PLUGIN_ALIASES, ToolAliases
 
     tools.backend_of = _backend
@@ -16418,14 +16668,38 @@ def _register_blender_tools() -> int:
         mcp.add_tool(tool)
         record_wire_description(tool)
         PLUGIN_ALIASES[spec.name] = ToolAliases(acad=(), synonyms=spec.synonyms)
-        BLENDER_TOOL_NAMES.add(spec.name)
-    PACK_TOOL_NAMES[tools.PACK] = frozenset(BLENDER_TOOL_NAMES)
+        names.add(spec.name)
+    PACK_TOOL_NAMES[tools.PACK] = frozenset(names)
     TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, tools.PACK)
     _apply_discovery_mode()
     return len(tools.TOOLS)
 
 
+def _register_blender_tools() -> int:
+    """Add the ``blender_*`` tools, unless ``BLENDER_TOOLS=off``."""
+    if config.settings.blender_tools == "off":
+        return 0
+    from blender_link import tools
+
+    return _register_link_tools(tools, BLENDER_TOOL_NAMES)
+
+
 _register_blender_tools()
+
+
+def _register_arcgis_tools() -> int:
+    """Add the ``arcgis_*`` tools per ``ARCGIS_TOOLS``: ``auto`` where ArcGIS Pro 3.3 or later is installed."""
+    wanted = config.settings.arcgis_tools
+    from arcgis_link import bridge
+
+    if wanted == "off" or (wanted != "on" and (bridge.installed() or (0, 0)) < bridge.OLDEST):
+        return 0
+    from arcgis_link import tools
+
+    return _register_link_tools(tools, ARCGIS_TOOL_NAMES)
+
+
+_register_arcgis_tools()
 
 
 def main() -> None:

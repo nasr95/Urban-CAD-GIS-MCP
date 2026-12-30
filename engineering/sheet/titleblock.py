@@ -37,6 +37,7 @@ from engineering.sheet.frames import (
     enter_layout,
     frame_metrics,
     frame_prims,
+    paper_corner,
 )
 
 if TYPE_CHECKING:
@@ -327,7 +328,7 @@ async def apply_titleblock(
     *,
     size: str = "A3",
     metadata: TitleBlockMetadata,
-    origin: Pt = (0.0, 0.0),
+    origin: Pt | None = None,
     orientation: str = "landscape",
     projection: str | None = "first",
     frame: bool = True,
@@ -347,6 +348,8 @@ async def apply_titleblock(
     sheet_prims = (
         frame_prims(size, orientation=orientation, zones=zones, marks=marks) if frame else ()
     )
+    if origin is None:
+        origin = await paper_corner(backend, layout, metrics["sheet"])
     previous = await enter_layout(backend, layout, caller="titleblock_apply")
     try:
         frame_handles = await draw_sheet_prims(backend, sheet_prims, origin=origin)

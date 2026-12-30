@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArcGIS xmlns="http://schemas.esri.com/DADF/Registry" defaultAssembly="UrbanCadArcGIS.dll" defaultNamespace="UrbanCadArcGIS">
+  <AddInInfo id="{7D6A0C52-3E1B-4F0C-9B7B-5A2C1E8F4D10}" version="0.1.0" desktopVersion="3.3.0">
+    <Name>Urban CAD-GIS link</Name>
+    <Description>Lets Urban CAD-GIS MCP work in this ArcGIS Pro. Listens on this computer only.</Description>
+    <Author>Mohamed Mahmoud Nasrallah</Author>
+    <Company>https://github.com/nasr95/Urban-CAD-GIS-MCP</Company>
+    <Date>2026-12-30</Date>
+    <Subject>Content</Subject>
+  </AddInInfo>
+  <modules>
+    <insertModule id="UrbanCadArcGIS_Module" className="LinkModule" autoLoad="true" caption="Urban CAD-GIS link">
+      <groups>
+        <group id="UrbanCadArcGIS_Group" caption="Urban CAD-GIS" appearsOnAddInTab="true">
+          <button refID="UrbanCadArcGIS_Status" size="large" />
+        </group>
+      </groups>
+      <controls>
+        <button id="UrbanCadArcGIS_Status" caption="Assistant link" className="StatusButton" loadOnClick="true"
+                largeImage="GenericLink32" smallImage="GenericLink16">
+          <tooltip heading="Assistant link">Shows whether an assistant can reach this ArcGIS Pro, and takes permissions back.</tooltip>
+        </button>
+      </controls>
+    </insertModule>
+  </modules>
+</ArcGIS>

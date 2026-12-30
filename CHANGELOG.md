@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
+### Changed
+
+- **The project is now called Urban CAD-GIS MCP** (it was Urban Cad_Civil3D MCP). The repository is
+  `nasr95/Urban-CAD-GIS-MCP`; GitHub sends the old address on to it. The package and the Claude Code plugin are
+  `urban-cad-gis-mcp`, the marketplace `urban-cad-gis`, and the entry in the clients' settings `urban-cad-gis`: the setup
+  file moves an earlier entry to it. The old commands still start the server.
+- `drawing_export_pdf` of a layout, and `batch_plot`, check the sheets first and write nothing when one has a problem.
+  `ignore_problems=True` plots them as before.
+
+### Added
+
+- A panel in Civil 3D that follows the assistants step by step: name, step, progress, time, failures and their reason. It
+  covers the AutoCAD tools too, which never pass through the plugin: the server reports every call and batch step.
+  `MCPPANEL` opens it, `CIVIL3D_MCP_PANEL=0` keeps it from opening by itself. The idea comes from
+  [ArcGIS Pro Bridge for Codex](https://github.com/MoZiBai/arcgis-pro-codex-bridge); no code of it is used.
+- 17 `arcgis_*` tools for the ArcGIS Pro (3.3 or later) the user has open, through a small add-in: the plan brought in
+  live and renewed without losing the user's colours and fields, styles, labels, queries, attribute edits with a preview
+  and an undo, analysis, sheets, pictures and export. ArcGIS Pro asks before the first change to a project. They are
+  registered only where ArcGIS Pro 3.3 or later is installed (`ARCGIS_TOOLS`), and the setup file installs the add-in.
+- `drawing_export_gis`: the plan as GIS layers in a GeoPackage, with areas, perimeters, handles and plot numbers, on any
+  projected EPSG system. It reviews the plan first and stops at open, crossing or overlapping plots and at coordinates
+  outside the area of the system. It needs the new extra `gis` (pyproj).
+- News of a release, and the update itself. Once a day the server asks GitHub's public list of releases, sending nothing
+  about the user (`UPDATE_CHECK=off` stops it). The assistant gets the points of a newer release beside its next answer
+  and passes them on. `system_update` runs that release's setup file after the user's yes, when its SHA256 is the one
+  GitHub lists.
+- `layout_check`: what the paper cuts, texts on each other and viewports on each other.
+- The edit log of the plugin (`audit.log`) names the assistant of every change.
+
+### Fixed
+
+- `sheet_frame` and the title blocks lie on the paper. A layout's origin is the corner of its printable area, so on a
+  printer with margins the frame was moved by them and its upper border was not printed. `layout_check` found it.
+
+### Not in 0.1.0
+
+- The ArcGIS Pro add-in was tried inside ArcGIS Pro 3.7 only. It is built against the 3.3 libraries.
+- An update from one published release to the next was not run yet: this is the first release that can do it.
+- The panel was not looked at inside Civil 3D yet; its content was pictured outside it.
+- The items listed under "Not in 0.0.9" and below.
+
 ## [0.0.9] - 2026-12-28
 
 ### Changed

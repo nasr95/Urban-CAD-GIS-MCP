@@ -4,13 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## This project
 
-`urban-cad-civil3d-mcp` (shown as Urban Cad_Civil3D MCP; up to 0.0.5 `autocad-civil3d-mcp`) merges AutoCAD MCP Pro 1.9.0 (this file describes that core), Civil 3D MCP 1.5.0 and Nodal.AcadMcp 0.3.3, and takes the design of its Blender tools from MCP for Blender 2.3.4 (MIT). Never copy from a later release of that project: they are GPL.
+`urban-cad-gis-mcp` (shown as Urban CAD-GIS MCP; `urban-cad-civil3d-mcp` from 0.0.6 to 0.0.9, `autocad-civil3d-mcp` before) merges AutoCAD MCP Pro 1.9.0 (this file describes that core), Civil 3D MCP 1.5.0 and Nodal.AcadMcp 0.3.3, and takes the design of its Blender tools from MCP for Blender 2.3.4 (MIT). Never copy from a later release of that project: they are GPL.
 `blender_link/` holds the `blender_*` tools: `tools.py`, `bridge.py` (the client) and `addon/` (what runs in Blender; `link.py` has no `bpy`, `commands.py` runs on Blender's main thread). A new tool needs its command in `commands.py`. `BLENDER_TOOLS=off` leaves them out; the tests set it.
 `civil3d/` holds the plugin tools of the server, `civil3d-plugin/` the C# plugin (`Nodal/` is Apache-2.0 code, see NOTICE).
 `server.py` registers them at import when `PLUGIN_TOOLS` allows it (`auto`: Windows only); the tests turn them off.
 `docs/upstream/` is the archive of the original projects; `CHANGELOG.md` holds this project's releases only.
 The server's name is `server.SERVER_NAME`. The texts of the six listed tools (`discovery/transform.py`, the first docstring paragraph of the pinned ones) say when to use a tool, what it returns and how it fails; `test_the_listed_texts_are_true_of_a_real_call` checks them, and the whole list stays under 2,000 wire tokens.
 `drawing_export_blender` lives in `engineering/blender/`: `scene.py` is pure (snapshot in, JSON-ready scene out), `run.py` starts Blender the way `backends/dwg_read.py` starts the console, `build_scene.py` runs inside Blender and prints `SCENE {json}`. The tests set `BLENDER_PATH=off`.
+`arcgis_link/` holds the `arcgis_*` tools, `arcgis-addin/` the add-in: C# for the wire and the permission, `Install/urban_cad.py` (arcpy as of 3.3) for the commands. A command that changes nothing goes in `Permission.Reads`; any other asks the user. Build it with `scripts/plugin-build/arcgis.ps1` (Esri's 3.3 reference assemblies; `bundle.ps1` runs it). Inside ArcGIS Pro a tool finds a layer by its bare name only: read through `_rows` or `dataSource`.
 A call with no drawing open raises `NoDocumentOpenError` (kind `no_document`), never a bare `RuntimeError`.
 Build the plugin with `scripts/plugin-build/build.ps1 -Year 2026|2027`, its bundle and zip with `bundle.ps1`.
 `scripts/installer/Urban-Cad-Setup.cmd` is the one-click installer (a batch header, then PowerShell 5.1), uploaded to each release. A release bumps its `$Version`; `bundle.ps1` writes the plugin's SHA256 into it, so commit it after the bundle is built and upload that same zip.
