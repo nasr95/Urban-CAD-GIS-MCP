@@ -10,7 +10,7 @@ if /i "%~1"=="/quiet" set "SETUP_STYLE=Normal"
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -STA -WindowStyle %SETUP_STYLE% -Command "& ([scriptblock]::Create([IO.File]::ReadAllText($env:SETUP_FILE, [Text.Encoding]::UTF8)))"
 exit /b %errorlevel%
 #>
-# Urban Cad_Civil3D MCP: the whole installation in one file. An assistant runs it with /quiet (text only, exit code
+# Urban CAD-GIS MCP: the whole installation in one file. An assistant runs it with /quiet (text only, exit code
 # 0 done, 1 not complete, 2 a program must be closed first); a double click opens a window with one button.
 # The lines above are a batch file that hands this same file to Windows PowerShell 5.1; the rest is PowerShell. They
 # empty PSModulePath, because the one PowerShell 7 passes on hides some of the commands of 5.1.
@@ -25,18 +25,19 @@ exit /b %errorlevel%
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Version = '0.0.9'
-$PluginSha = '0a6bc2d4e1d8729056d0ef52210ea3ca01386bb6c457eddaec20545658ce9078'  # bundle.ps1 writes it
-$ArcGISSha = 'e9997c06b759cdfe2e83111bc590804859cf1e33222487fd322818c7b76401bb'  # and this
+$Version = '0.1.0'
+$PluginSha = '154b7da4c54ed6abd634e66851346dc82edea578d5deaff17ff2bc561101980e'  # bundle.ps1 writes it
+$ArcGISSha = '155fc1db745f45b78a0f7f84fc2c114b794c8f96244ae32b530dac89abde730b'  # and this
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 
-$Repo = 'https://github.com/nasr95/Urban-Cad_Civil3D-MCP'
+$Repo = 'https://github.com/nasr95/Urban-CAD-GIS-MCP'
 $PluginUrl = "$Repo/releases/download/v$Version/civil3d-plugin-$Version.zip"
 $ArcGISUrl = "$Repo/releases/download/v$Version/arcgis-addin-$Version.esriAddinX"
 $UvUrl = "https://github.com/astral-sh/uv/releases/download/$UvVersion/uv-x86_64-pc-windows-msvc.zip"
-$Package = "urban-cad-civil3d-mcp[com,pdf,office,gis] @ $Repo/archive/refs/tags/v$Version.zip"
-$Entry = 'urban-cad-civil3d'
+$Package = "urban-cad-gis-mcp[com,pdf,office,gis] @ $Repo/archive/refs/tags/v$Version.zip"
+$Entry = 'urban-cad-gis'
+$OldEntry = 'urban-cad-civil3d'  # its name up to 0.0.9: moved to the new one, or both would run
 
 # Outside AppData: Store apps such as Claude Desktop see a private copy of that. One folder per version, so an update
 # never touches the files of a server that is running.
@@ -206,7 +207,7 @@ function Get-Blenders {
 function Install-BlenderAddon {
     $blenders = @(Get-Blenders)
     if (-not $blenders) { return '-لم نجد Blender 4.2 أو أحدث، والأداة تعمل بدونه' }
-    $run = Invoke-Native "$ServerHome\bin\urban-cad-civil3d-mcp.exe" @('blender-addon', '--out', "$Root\download") 2
+    $run = Invoke-Native "$ServerHome\bin\urban-cad-gis-mcp.exe" @('blender-addon', '--out', "$Root\download") 2
     $zip = Get-Item "$Root\download\blender-addon-*.zip" -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName
     if ($run.Code -ne 0 -or -not $zip) { throw 'ملف إضافة Blender لم يتجهز.' }
     foreach ($blender in $blenders) {
@@ -265,8 +266,11 @@ function Set-JsonEntry([string]$path) {
     }
     if (-not $settings.mcpServers) { $settings | Add-Member mcpServers (New-Object PSObject) -Force }
     $values = [ordered]@{ DISCOVERY_MODE = 'search' }
-    $old = $settings.mcpServers.$Entry
-    if ($old.env) { $old.env.PSObject.Properties | ForEach-Object { $values[$_.Name] = $_.Value } }
+    foreach ($name in $OldEntry, $Entry) {
+        $old = $settings.mcpServers.$name
+        if ($old.env) { $old.env.PSObject.Properties | ForEach-Object { $values[$_.Name] = $_.Value } }
+    }
+    $settings.mcpServers.PSObject.Properties.Remove($OldEntry)
     $settings.mcpServers | Add-Member $Entry ([pscustomobject]@{ command = $ServerExe; args = @(); env = [pscustomobject]$values }) -Force
     Save-Settings $path ($settings | ConvertTo-Json -Depth 100)
 }
@@ -276,7 +280,7 @@ function Set-TomlEntry([string]$path) {
     $text = ''
     if (Test-Path -LiteralPath $path) { $text = [IO.File]::ReadAllText($path) }
     if ($text -match '(?m)^\s*mcp_servers\s*=') { throw "أضف الأداة يدويًا إلى: $path" }
-    $name = [regex]::Escape($Entry)
+    $name = "(?:$([regex]::Escape($Entry))|$([regex]::Escape($OldEntry)))"
     $kept = New-Object Collections.Generic.List[string]
     $ours = New-Object Collections.Generic.List[string]
     $inside = $false
@@ -315,13 +319,14 @@ function Get-ClaudeCode {
 
 function Add-ClaudeCode([string]$claude) {
     $plugins = "$env:USERPROFILE\.claude\plugins\installed_plugins.json"
-    if ((Test-Path $plugins) -and [IO.File]::ReadAllText($plugins).Contains('urban-cad-civil3d-mcp@')) { return }
+    if ((Test-Path $plugins) -and [IO.File]::ReadAllText($plugins) -match 'urban-cad-(gis|civil3d)-mcp@') { return }
     $values = @('-e', 'DISCOVERY_MODE=search')
     try {
-        $old = ([IO.File]::ReadAllText("$env:USERPROFILE\.claude.json") | ConvertFrom-Json).mcpServers.$Entry
+        $all = ([IO.File]::ReadAllText("$env:USERPROFILE\.claude.json") | ConvertFrom-Json).mcpServers
+        $old = if ($all.$Entry) { $all.$Entry } else { $all.$OldEntry }
         if ($old.env.CAD_VERSION) { $values += '-e', "CAD_VERSION=$($old.env.CAD_VERSION)" }
     } catch { Write-Log "the old Claude Code entry was not read: $_" }
-    [void](Invoke-Native $claude @('mcp', 'remove', $Entry, '-s', 'user') 2)
+    foreach ($name in $Entry, $OldEntry) { [void](Invoke-Native $claude @('mcp', 'remove', $name, '-s', 'user') 2) }
     $run = Invoke-Native $claude (@('mcp', 'add', $Entry, '-s', 'user') + $values + @('--', $ServerExe)) 2
     if ($run.Code -ne 0) { throw 'أمر الربط لم ينجح' }
 }
@@ -449,7 +454,7 @@ function Show-Window {
     Add-Type -AssemblyName System.Windows.Forms, System.Drawing
     [Windows.Forms.Application]::EnableVisualStyles()
     $rtl = [Windows.Forms.MessageBoxOptions]'RtlReading, RightAlign'
-    $title = 'تركيب Urban Cad_Civil3D MCP'
+    $title = 'تركيب Urban CAD-GIS MCP'
     $marks = @{ wait = '○'; run = '◌'; ok = '✔'; skip = '–'; warn = '!'; fail = '✖' }
     $colors = @{ wait = 'Gray'; run = 'RoyalBlue'; ok = 'ForestGreen'; skip = 'DimGray'; warn = 'DarkOrange'; fail = 'Firebrick' }
 

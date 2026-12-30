@@ -99,7 +99,7 @@ def test_desktop_settings_keep_everything_else(machine) -> None:
     path.write_text(json.dumps(before, ensure_ascii=False), encoding="utf-8")
     machine("Get-DesktopSettings | ForEach-Object { Set-JsonEntry $_ }")
     after = json.loads(path.read_text(encoding="utf-8"))
-    ours = after["mcpServers"].pop("urban-cad-civil3d")
+    ours = after["mcpServers"].pop("urban-cad-gis")
     before["mcpServers"].pop("urban-cad-civil3d")
     assert after == before
     assert ours["command"].endswith(rf".urban-cad-mcp\{_constant('Version')}\bin\autocad-mcp.exe")
@@ -136,17 +136,17 @@ def test_codex_settings_keep_everything_else(machine) -> None:
     path.write_text(
         '# تعليق\nmodel = "x"\n\n[mcp_servers.urban-cad-civil3d]\ncommand = "uvx"\n'
         '[mcp_servers.urban-cad-civil3d.env]\nCAD_VERSION = "2026"\n\n'
-        '[mcp_servers.urban-cad-civil3d-other]\ncommand = "keep"\n\n[projects.\'d:\\a\']\ntrust = "yes"\n',
+        '[mcp_servers.urban-cad-gis-other]\ncommand = "keep"\n\n[projects.\'d:\\a\']\ntrust = "yes"\n',
         encoding="utf-8",
     )
     machine("Get-CodexSettings | ForEach-Object { Set-TomlEntry $_; Set-TomlEntry $_ }")
     text = path.read_text(encoding="utf-8")
     after = tomllib.loads(text)
-    ours = after["mcp_servers"].pop("urban-cad-civil3d")
+    ours = after["mcp_servers"].pop("urban-cad-gis")
     assert text.startswith("# تعليق\n")
     assert after == {
         "model": "x",
-        "mcp_servers": {"urban-cad-civil3d-other": {"command": "keep"}},
+        "mcp_servers": {"urban-cad-gis-other": {"command": "keep"}},
         "projects": {"d:\\a": {"trust": "yes"}},
     }
     assert ours["command"].startswith(str(machine.home))

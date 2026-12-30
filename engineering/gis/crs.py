@@ -21,7 +21,7 @@ class Grid:
         except ImportError:
             raise UnsupportedCapabilityError(
                 "gis_export",
-                "the coordinate systems need pyproj: pip install urban-cad-civil3d-mcp[gis]",
+                "the coordinate systems need pyproj: pip install urban-cad-gis-mcp[gis]",
             ) from None
         try:
             crs = CRS.from_epsg(epsg)

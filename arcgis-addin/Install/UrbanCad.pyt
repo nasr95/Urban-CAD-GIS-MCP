@@ -16,7 +16,7 @@ import urban_cad  # noqa: E402
 
 class Toolbox:
     def __init__(self):
-        self.label = "Urban Cad link"
+        self.label = "Urban CAD-GIS link"
         self.alias = "urbancadlink"
         self.tools = [Run]
 
@@ -24,7 +24,7 @@ class Toolbox:
 class Run:
     def __init__(self):
         self.label = "Run"
-        self.description = "Used by Urban Cad_Civil3D MCP."
+        self.description = "Used by Urban CAD-GIS MCP."
         self.canRunInBackground = False  # the open project is only reachable from the foreground
 
     def getParameterInfo(self):

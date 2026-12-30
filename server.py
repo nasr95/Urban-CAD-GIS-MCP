@@ -1173,7 +1173,7 @@ def _refresh_server_instructions() -> str:
 
 
 #: The name a client shows for this server, and the version beside it.
-SERVER_NAME = "Urban Cad_Civil3D MCP"
+SERVER_NAME = "Urban CAD-GIS MCP"
 
 mcp = FastMCP(
     name=SERVER_NAME,

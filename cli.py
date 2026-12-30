@@ -106,7 +106,7 @@ def try_main(argv: list[str]) -> int:
         ]
         if result["missing_extras"]:
             extras = ",".join(result["missing_extras"])
-            lines.append(f"  skipped formats: install urban-cad-civil3d-mcp[{extras}] to add them")
+            lines.append(f"  skipped formats: install urban-cad-gis-mcp[{extras}] to add them")
         for row in result.get("failed", []):
             lines.append(f"  not held: {row.get('id')}: {row.get('error') or row.get('says')}")
         _emit("\n".join(lines))

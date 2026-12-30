@@ -43,9 +43,7 @@ from pathlib import Path
 from backends.base import UnsupportedCapabilityError
 
 CAPABILITY = "raster_markup"
-INSTALL = (
-    'pip install "urban-cad-civil3d-mcp[pdf] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP"'
-)
+INSTALL = 'pip install "urban-cad-gis-mcp[pdf] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP"'
 DEFAULT_LAYER = "MARKUP"
 MARKUP_COLOR = 1
 

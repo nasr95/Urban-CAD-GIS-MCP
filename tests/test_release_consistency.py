@@ -516,5 +516,5 @@ def test_the_readme_install_names_the_marketplace_and_plugin_the_manifests_defin
     marketplace = _json_file(".claude-plugin/marketplace.json")
     plugin = _json_file("plugin/.claude-plugin/plugin.json")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "claude plugin marketplace add nasr95/Urban-Cad_Civil3D-MCP" in readme
+    assert "claude plugin marketplace add nasr95/Urban-CAD-GIS-MCP" in readme
     assert f"claude plugin install {plugin['name']}@{marketplace['name']}" in readme

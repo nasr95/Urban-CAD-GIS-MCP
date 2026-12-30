@@ -1,4 +1,4 @@
-"""The add-on as the zip Blender installs: ``urban-cad-civil3d-mcp blender-addon [--out DIR]``."""
+"""The add-on as the zip Blender installs: ``urban-cad-gis-mcp blender-addon [--out DIR]``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 ADDON = Path(__file__).with_name("addon")
 FILES = ("__init__.py", "commands.py", "link.py", "blender_manifest.toml")
-NOTICE = """Urban Cad_Civil3D link, MIT License, Copyright (c) 2026 Mohamed Mahmoud Nasrallah
+NOTICE = """Urban CAD-GIS link, MIT License, Copyright (c) 2026 Mohamed Mahmoud Nasrallah
 
 Based on MCP for Blender 2.3.4, whose licence follows.
 
@@ -36,7 +36,7 @@ def main(argv: list[str]) -> int:
     from version import __version__
 
     parser = argparse.ArgumentParser(
-        prog="urban-cad-civil3d-mcp blender-addon",
+        prog="urban-cad-gis-mcp blender-addon",
         description="Write the Blender add-on's zip, to install in Blender yourself.",
     )
     parser.add_argument("--out", type=Path, default=Path.cwd(), help="folder (default: this one)")

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## This project
 
-`urban-cad-civil3d-mcp` (shown as Urban Cad_Civil3D MCP; up to 0.0.5 `autocad-civil3d-mcp`) merges AutoCAD MCP Pro 1.9.0 (this file describes that core), Civil 3D MCP 1.5.0 and Nodal.AcadMcp 0.3.3, and takes the design of its Blender tools from MCP for Blender 2.3.4 (MIT). Never copy from a later release of that project: they are GPL.
+`urban-cad-gis-mcp` (shown as Urban CAD-GIS MCP; `urban-cad-civil3d-mcp` from 0.0.6 to 0.0.9, `autocad-civil3d-mcp` before) merges AutoCAD MCP Pro 1.9.0 (this file describes that core), Civil 3D MCP 1.5.0 and Nodal.AcadMcp 0.3.3, and takes the design of its Blender tools from MCP for Blender 2.3.4 (MIT). Never copy from a later release of that project: they are GPL.
 `blender_link/` holds the `blender_*` tools: `tools.py`, `bridge.py` (the client) and `addon/` (what runs in Blender; `link.py` has no `bpy`, `commands.py` runs on Blender's main thread). A new tool needs its command in `commands.py`. `BLENDER_TOOLS=off` leaves them out; the tests set it.
 `civil3d/` holds the plugin tools of the server, `civil3d-plugin/` the C# plugin (`Nodal/` is Apache-2.0 code, see NOTICE).
 `server.py` registers them at import when `PLUGIN_TOOLS` allows it (`auto`: Windows only); the tests turn them off.

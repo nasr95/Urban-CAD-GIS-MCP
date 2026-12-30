@@ -16,7 +16,7 @@ from contextlib import contextmanager
 
 import arcpy
 
-GROUP = "Urban Cad plan"
+GROUP = "CAD plan"
 PREFIX = "UrbanCad_"
 #: The plan's layers from the bottom up: colour, transparency in %, outline, field written on them.
 PLAN = (

@@ -1,4 +1,4 @@
-"""Urban Cad_Civil3D link: lets the MCP server work in this Blender.
+"""Urban CAD-GIS link: lets the MCP server work in this Blender.
 
 Listens on 127.0.0.1 only, with a token this Windows user alone can read. The commands are the
 ones in ``commands.py``. Running Python code sent by the assistant is off until the box
@@ -13,12 +13,12 @@ import bpy
 from . import commands, link
 
 bl_info = {
-    "name": "Urban Cad_Civil3D link",
+    "name": "Urban CAD-GIS link",
     "author": "Mohamed Mahmoud Nasrallah",
-    "version": (0, 0, 9),
+    "version": (0, 1, 0),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > CAD link",
-    "description": "Lets Urban Cad_Civil3D MCP work in this Blender",
+    "description": "Lets Urban CAD-GIS MCP work in this Blender",
     "category": "3D View",
 }
 

@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
+### Changed
+
+- **The project is now called Urban CAD-GIS MCP** (it was Urban Cad_Civil3D MCP). The repository is
+  `nasr95/Urban-CAD-GIS-MCP`; GitHub sends the old address on to it. The package and the Claude Code plugin are
+  `urban-cad-gis-mcp`, the marketplace `urban-cad-gis`, and the entry in the clients' settings `urban-cad-gis`: the setup
+  file moves an earlier entry to it. The old commands still start the server.
+- `drawing_export_pdf` of a layout, and `batch_plot`, check the sheets first and write nothing when one has a problem.
+  `ignore_problems=True` plots them as before.
+
 ### Added
 
 - A panel in Civil 3D that follows the assistants step by step: name, step, progress, time, failures and their reason. It
@@ -23,15 +34,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `layout_check`: what the paper cuts, texts on each other and viewports on each other.
 - The edit log of the plugin (`audit.log`) names the assistant of every change.
 
-### Changed
-
-- `drawing_export_pdf` of a layout, and `batch_plot`, check the sheets first and write nothing when one has a problem.
-  `ignore_problems=True` plots them as before.
-
 ### Fixed
 
 - `sheet_frame` and the title blocks lie on the paper. A layout's origin is the corner of its printable area, so on a
   printer with margins the frame was moved by them and its upper border was not printed. `layout_check` found it.
+
+### Not in 0.1.0
+
+- The ArcGIS Pro add-in was tried inside ArcGIS Pro 3.7 only. It is built against the 3.3 libraries.
+- The panel was not looked at inside Civil 3D yet; its content was pictured outside it.
+- The items listed under "Not in 0.0.9" and below.
 
 ## [0.0.9] - 2026-12-28
 

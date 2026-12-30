@@ -48,7 +48,7 @@ namespace UrbanCadArcGIS
     /// user asked for never ask. A No holds for 30 seconds, so a retry can't nag. On the UI thread only.</summary>
     internal static class Permission
     {
-        internal const string Caption = "Urban Cad link";
+        internal const string Caption = "Urban CAD-GIS link";
 
         /// <summary>What changes nothing in the project or its data. Everything else asks: a new command is a change
         /// until it is written here.</summary>

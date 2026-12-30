@@ -31,7 +31,7 @@ namespace Civil3DMcp.Activity
                     bool dark = true;
                     try { dark = Convert.ToInt32(Application.GetSystemVariable("COLORTHEME")) == 0; } catch { }
                     view = new ActivityView(dark, OpenLog);
-                    palette = new PaletteSet("Urban Cad: activity", "MCPPANEL", new Guid("4C1B7E0D-52B7-4D0B-9A57-0E6E5B0C9F31"))
+                    palette = new PaletteSet("Urban CAD-GIS: activity", "MCPPANEL", new Guid("4C1B7E0D-52B7-4D0B-9A57-0E6E5B0C9F31"))
                     {
                         Style = PaletteSetStyles.ShowCloseButton | PaletteSetStyles.ShowAutoHideButton | PaletteSetStyles.ShowPropertiesMenu,
                         DockEnabled = DockSides.Left | DockSides.Right, MinimumSize = new Size(240, 220), Size = new Size(320, 460)
