@@ -1,6 +1,6 @@
 {
   "name": "urban-cad-gis-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AutoCAD, Civil 3D, Architecture and Blender for AI agents: the merged server plus the premium drafting skill (plan, draw, critique, finalize).",
   "author": {
     "name": "nasr95",

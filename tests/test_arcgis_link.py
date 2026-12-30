@@ -248,4 +248,3 @@ async def test_a_look_inside_a_batch_shows_its_picture(client, arcgis) -> None:
     assert row["status"] == "ok"
     assert row["result"]["pictures"] == 1
     assert "did" in row["result"]["text"]
-

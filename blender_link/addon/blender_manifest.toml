@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "urban_cad_civil_link"
-version = "0.1.0"
+version = "0.1.1"
 name = "Urban CAD-GIS link"
 tagline = "Lets Urban CAD-GIS MCP work in this Blender"
 maintainer = "Mohamed Mahmoud Nasrallah <nasrallah1995@outlook.com>"

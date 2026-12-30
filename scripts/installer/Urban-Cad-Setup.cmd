@@ -25,9 +25,9 @@ exit /b %errorlevel%
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$Version = '0.1.0'
-$PluginSha = '154b7da4c54ed6abd634e66851346dc82edea578d5deaff17ff2bc561101980e'  # bundle.ps1 writes it
-$ArcGISSha = '155fc1db745f45b78a0f7f84fc2c114b794c8f96244ae32b530dac89abde730b'  # and this
+$Version = '0.1.1'
+$PluginSha = '109ab4d4c67ebb2f4ea223c896a1732705726cd11b21e50174ef2562e4f784ed'  # bundle.ps1 writes it
+$ArcGISSha = '16c6c7bc6abcb4970a3203967948848cdb77573a50fa0d2beedc0d276a6fb66e'  # and this
 $UvVersion = '0.13.13'
 $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 

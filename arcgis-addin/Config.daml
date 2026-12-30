@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ArcGIS xmlns="http://schemas.esri.com/DADF/Registry" defaultAssembly="UrbanCadArcGIS.dll" defaultNamespace="UrbanCadArcGIS">
-  <AddInInfo id="{7D6A0C52-3E1B-4F0C-9B7B-5A2C1E8F4D10}" version="0.1.0" desktopVersion="3.3.0">
+  <AddInInfo id="{7D6A0C52-3E1B-4F0C-9B7B-5A2C1E8F4D10}" version="0.1.1" desktopVersion="3.3.0">
     <Name>Urban CAD-GIS link</Name>
     <Description>Lets Urban CAD-GIS MCP work in this ArcGIS Pro. Listens on this computer only.</Description>
     <Author>Mohamed Mahmoud Nasrallah</Author>

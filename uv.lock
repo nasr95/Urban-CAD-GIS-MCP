@@ -2685,7 +2685,7 @@ wheels = [
 
 [[package]]
 name = "urban-cad-gis-mcp"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "ezdxf" },

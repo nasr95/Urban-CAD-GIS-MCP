@@ -15,7 +15,7 @@ from . import commands, link
 bl_info = {
     "name": "Urban CAD-GIS link",
     "author": "Mohamed Mahmoud Nasrallah",
-    "version": (0, 1, 0),
+    "version": (0, 1, 1),
     "blender": (4, 2, 0),
     "location": "3D View > Sidebar > CAD link",
     "description": "Lets Urban CAD-GIS MCP work in this Blender",

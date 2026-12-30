@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
+### Fixed
+
+- `c3d_app_launch` started plain AutoCAD when the last recorded start of Civil 3D named no product. It now always
+  starts Civil 3D.
+- With a plain AutoCAD open first, the general tools worked in it while the `c3d_*` tools worked in Civil 3D. The
+  Civil 3D plugin now lists itself for COM and the server works in that Civil 3D. A drawing already in use is never
+  switched silently: the next call says the application changed, and `document_activate` moves to it. Install the
+  plugin of this release for it.
+- `c3d_doc_image` returned an all-black picture in Civil 3D 2027.
+- `civil_status` and the other `civil_*` tools on plain AutoCAD answered with a raw COM error instead of saying that
+  they need Civil 3D.
+- The legend of `arcgis_layout_create` listed an empty "No value" class for a layer coloured by a field.
+- `arcgis_look`, and any other step that makes a picture, returned no picture inside `cad_batch`. The pictures now
+  follow the batch's reply, at most 8.
+
+### Not in 0.1.1
+
+- The items listed under "Not in 0.1.0" below.
+- The Civil 3D fixes were built for 2026 and 2027; the live check ran in Civil 3D 2027 only.
+
 ## [0.1.0] - 2026-12-30
 
 ### Changed

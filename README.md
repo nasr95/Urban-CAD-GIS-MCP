@@ -33,7 +33,7 @@
 
 **السلسلة كلها في طلب واحد:** «راجع إغلاق القطع في الرسم، وانقله إلى ArcGIS بنظام KSA-GRF17 UTM 37N، ولوّن القطع حسب الاستعمال، واعمل خريطة A3 وصدّرها PDF، ثم انقل المخطط نفسه إلى Blender واعمل رندر».
 
-> **الإصدار: ألفا 0.1.0.** اسم جديد (كان Urban Cad_Civil3D MCP)، وربط مباشر مع ArcGIS Pro، ولوحة تتابع المساعد داخل Civil 3D، وفحص اللوحات قبل الطباعة. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
+> **الإصدار: ألفا 0.1.1.** إصلاحات: تشغيل Civil 3D بدل AutoCAD العادي، والأدوات العامة تعمل في نفس نسخة Civil 3D، وصورة `c3d_doc_image` لم تعد سوداء، وصور `cad_batch` أصبحت ترجع. الرجاء تجربته على نسخة من الرسم وليس على الملف الأصلي، حتى تكتمل اختبارات الأداة تمامًا.
 
 ## أنت تقود، والأداة تنفذ
 
@@ -60,7 +60,7 @@ https://github.com/nasr95/Urban-CAD-GIS-MCP
 <details>
 <summary>خطوات المساعد (يقرؤها وينفذها وحده)</summary>
 
-1. نزّل [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) في مجلد مؤقت، وشغّله من PowerShell وانتظر حتى 15 دقيقة: `& .\Urban-Cad-Setup.cmd /quiet`
+1. نزّل [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.1/Urban-Cad-Setup.cmd) في مجلد مؤقت، وشغّله من PowerShell وانتظر حتى 15 دقيقة: `& .\Urban-Cad-Setup.cmd /quiet`
 2. لا تركّب AutoCAD أو Civil 3D أو Blender نفسها، ولا تغلق أي برنامج مفتوح.
 3. الرمز 0: تم. الرمز 2: اطلب من المستخدم إغلاق البرامج المذكورة ثم شغّله مرة ثانية. الرمز 1: اقرأ ملف التفاصيل المذكور، واشرح الخطوة الناقصة وحلها.
 4. إذا كنت مساعدًا غير Claude و Codex فأضف أمر الخادم المطبوع إلى إعدادات MCP عندك، ومعه `DISCOVERY_MODE=search`، واحتفظ بالإعدادات الموجودة.
@@ -83,7 +83,7 @@ https://github.com/nasr95/Urban-CAD-GIS-MCP
 
 </details>
 
-وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
+وبدون مساعد يشغّل الأوامر: [حمّل الملف نفسه](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.1/Urban-Cad-Setup.cmd) وافتحه بضغطتين، واضغط «ابدأ التركيب». قد يظهر تحذير من Windows لأن الملف غير موقّع رقميًا، فلا تحمّله إلا من هذه الصفحة.
 
 ## من أول كروكي وإسكتش لحد آخر تفصيلة
 
@@ -154,7 +154,7 @@ The animation above is a neighbourhood of 54.7 feddan (0.23 km²) around a lake.
 
 The layout coordinates were computed with Python code written by Claude, then drawn through the tool in 223 calls that took 195 seconds. The playback speed is adjusted for the explanation. [Full video in high quality, 2:37](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.0.6/demo-urban-cad-civil3d.mp4).
 
-**Version: Alpha 0.1.0.** A new name (it was Urban Cad_Civil3D MCP), a live link to ArcGIS Pro, a panel in Civil 3D that follows the assistant, and sheets checked before printing. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
+**Version: Alpha 0.1.1.** Fixes: Civil 3D starts instead of plain AutoCAD, the general tools work in that same Civil 3D, `c3d_doc_image` is no longer black, and `cad_batch` returns pictures. Please try it on a copy of your drawing, not on the original file, until its testing is complete.
 
 [The full guide in English is below](#english)
 
@@ -239,7 +239,7 @@ The layout coordinates were computed with Python code written by Claude, then dr
 
 **أولًا: الإضافة داخل Civil 3D**
 
-1. حمّل الملف `civil3d-plugin-0.1.0.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) وفك ضغطه.
+1. حمّل الملف `civil3d-plugin-0.1.1.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) وفك ضغطه.
 2. أغلق Civil 3D، ثم شغّل الأمر التالي من داخل المجلد:
 
 </div>
@@ -261,7 +261,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 </div>
 
 ```powershell
-uvx --from "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.0" autocad-mcp doctor
+uvx --from "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.1" autocad-mcp doctor
 ```
 
 <div dir="rtl">
@@ -291,7 +291,7 @@ claude plugin install urban-cad-gis-mcp@urban-cad-gis
       "command": "uvx",
       "args": [
         "--from",
-        "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.0",
+        "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.1",
         "autocad-mcp"
       ],
       "env": { "DISCOVERY_MODE": "search" }
@@ -304,7 +304,7 @@ claude plugin install urban-cad-gis-mcp@urban-cad-gis
 
 **ثالثًا: الإضافة داخل Blender (اختيارية)**
 
-1. حمّل الملف `blender-addon-0.1.0.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) ولا تفك ضغطه.
+1. حمّل الملف `blender-addon-0.1.1.zip` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) ولا تفك ضغطه.
 2. في Blender: Edit ثم Preferences ثم Add-ons، ومن السهم أعلى اليمين اختر Install from Disk وحدد الملف.
 3. في نافذة 3D View اضغط حرف N، وستجد تبويب CAD link مكتوبًا فيه أن الاتصال يعمل.
 
@@ -312,7 +312,7 @@ claude plugin install urban-cad-gis-mcp@urban-cad-gis
 
 **رابعًا: الإضافة داخل ArcGIS Pro 3.3 أو أحدث (اختيارية)**
 
-حمّل الملف `arcgis-addin-0.1.0.esriAddinX` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) وافتحه بضغطتين، ثم Install Add-In، وأعد فتح ArcGIS Pro. في تبويب Add-In تجد زر Assistant link يعرض حالة الاتصال ويسحب الأذونات.
+حمّل الملف `arcgis-addin-0.1.1.esriAddinX` من [صفحة الإصدارات](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) وافتحه بضغطتين، ثم Install Add-In، وأعد فتح ArcGIS Pro. في تبويب Add-In تجد زر Assistant link يعرض حالة الاتصال ويسحب الأذونات.
 
 ## أمثلة على الطلبات
 
@@ -537,7 +537,7 @@ When it is done, restart the assistant, open a test drawing and ask for a summar
 <details>
 <summary>Steps for the assistant (it reads and does them itself)</summary>
 
-1. Download [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd) to a temporary folder, run it from PowerShell and allow up to 15 minutes: `& .\Urban-Cad-Setup.cmd /quiet`
+1. Download [Urban-Cad-Setup.cmd](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.1/Urban-Cad-Setup.cmd) to a temporary folder, run it from PowerShell and allow up to 15 minutes: `& .\Urban-Cad-Setup.cmd /quiet`
 2. Do not install AutoCAD, Civil 3D or Blender themselves, and do not close any open program.
 3. Code 0: done. Code 2: ask the user to close the programs it names, then run it again. Code 1: read the log file it names, and explain the missing step and its solution.
 4. If you are not Claude or Codex, add the server command it printed to your own MCP settings, with `DISCOVERY_MODE=search`, and keep the existing settings.
@@ -560,7 +560,7 @@ It needs no Git, uv or administrator rights. Started from inside Claude Desktop,
 
 </details>
 
-Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.0/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
+Without an assistant that runs commands, [download the same file](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases/download/v0.1.1/Urban-Cad-Setup.cmd), double-click it and press the button. The window is in Arabic. Windows may warn you because the file is not digitally signed, so download it from this page only.
 
 ### Updates
 
@@ -573,7 +573,7 @@ Without an assistant that runs commands, [download the same file](https://github
 
 **1. The plugin inside Civil 3D**
 
-Download `civil3d-plugin-0.1.0.zip` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
+Download `civil3d-plugin-0.1.1.zip` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) and unzip it. Close Civil 3D, then run this in the unzipped folder:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
@@ -586,14 +586,14 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
 
 ```powershell
-uvx --from "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.0" autocad-mcp doctor
+uvx --from "urban-cad-gis-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-CAD-GIS-MCP@v0.1.1" autocad-mcp doctor
 ```
 
 Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.
 
 **3. The add-on inside Blender (optional)**
 
-Download `blender-addon-0.1.0.zip` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) and do not unzip it. In Blender open Edit, Preferences, Add-ons, choose Install from Disk in the arrow menu at the top right, and pick the file. In the 3D View press N: the CAD link tab shows that the link is on.
+Download `blender-addon-0.1.1.zip` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases) and do not unzip it. In Blender open Edit, Preferences, Add-ons, choose Install from Disk in the arrow menu at the top right, and pick the file. In the 3D View press N: the CAD link tab shows that the link is on.
 
 The link stays on your computer and uses a secret token. Running Python code that the assistant writes is off. Only a button in that tab allows it, and it is off again when Blender restarts.
 
@@ -601,7 +601,7 @@ To build the plugin yourself, run `scripts/plugin-build/bundle.ps1`. It uses the
 
 **4. The add-in inside ArcGIS Pro 3.3 or later (optional)**
 
-Download `arcgis-addin-0.1.0.esriAddinX` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases), double-click it and choose Install Add-In, then open ArcGIS Pro again. The Add-In tab has a button, Assistant link, that shows the state of the link and takes permissions back.
+Download `arcgis-addin-0.1.1.esriAddinX` from the [releases page](https://github.com/nasr95/Urban-CAD-GIS-MCP/releases), double-click it and choose Install Add-In, then open ArcGIS Pro again. The Add-In tab has a button, Assistant link, that shows the state of the link and takes permissions back.
 
 ## Example requests
 
