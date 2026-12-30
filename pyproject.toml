@@ -107,6 +107,10 @@ office = [
     # CSV and refuses XLSX with the `xlsx_write` capability, naming this extra.
     "openpyxl>=3.1",
 ]
+gis = [
+    # drawing_export_gis: the definition of every EPSG system and the area it is made for.
+    "pyproj>=3.6",
+]
 full = [
     # Same marker as `com` above, and for the same reason: `[full]` is the
     # extra this project recommends to contributors, and it was
@@ -115,6 +119,7 @@ full = [
     "Pillow>=10.0",
     "matplotlib>=3.8",
     "openpyxl>=3.1",
+    "pyproj>=3.6",
 ]
 
 [project.scripts]

@@ -14,11 +14,11 @@ namespace Civil3DMcp.Activity
         readonly Label title = new(), sub = new(), totals = new();
         readonly Panel bar = new(), fill = new();
         readonly DataGridView list = new();
-        readonly Button clear = new();
+        readonly Button clear = new(), log = new();
         readonly System.Windows.Forms.Timer timer = new() { Interval = 300 };
         long shown = -1;
 
-        public ActivityView(bool dark)
+        public ActivityView(bool dark, Action openLog = null)
         {
             back = dark ? Color.FromArgb(46, 52, 64) : Color.White;
             text = dark ? Color.FromArgb(236, 239, 244) : Color.FromArgb(32, 33, 36);
@@ -53,11 +53,15 @@ namespace Civil3DMcp.Activity
             list.Columns[2].DefaultCellStyle.ForeColor = list.Columns[2].DefaultCellStyle.SelectionForeColor = soft;
             list.Columns[2].DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
-            clear.Text = "Clear"; clear.AutoSize = true; clear.FlatStyle = FlatStyle.Flat; clear.FlatAppearance.BorderColor = line;
-            clear.Dock = DockStyle.Right; clear.Margin = Padding.Empty;
+            clear.Text = "Clear"; log.Text = "Edit log"; log.Visible = openLog != null;
+            foreach (var b in new[] { clear, log })
+            {
+                b.AutoSize = true; b.FlatStyle = FlatStyle.Flat; b.FlatAppearance.BorderColor = line; b.Dock = DockStyle.Right;
+            }
+            log.Click += (_, _) => openLog();
             clear.Click += (_, _) => { ActivityLog.Clear(); Redraw(); };
             var foot = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, 6, 0, 0) };
-            foot.Controls.Add(totals); foot.Controls.Add(clear);
+            foot.Controls.Add(totals); foot.Controls.Add(log); foot.Controls.Add(clear);
 
             foreach (var h in new float[] { 28, 20, 16 }) grid.RowStyles.Add(new RowStyle(SizeType.Absolute, h));
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); grid.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
@@ -81,7 +85,7 @@ namespace Civil3DMcp.Activity
             title.ForeColor = current != null ? Blue : text;
             sub.Text = current == null
                 ? (steps.Count == 0 ? "Steps appear here while an assistant works." : $"Last: {steps[0].Title}, by {steps[0].Client}")
-                : string.Join("  ·  ", new[] { current.Client, current.Total > 0 ? $"step {current.Index} of {current.Total}" : null, ActivityLog.Time(current.Elapsed(clock)) }.Where(p => p != null));
+                : string.Join("  ·  ", new[] { current.Client, current.Total > 0 ? $"step {current.Index} of {current.Total} ({100 * Math.Max(0, current.Index - 1) / current.Total}%)" : null, ActivityLog.Time(current.Elapsed(clock)) }.Where(p => p != null));
             bar.Visible = current?.Total > 0;
             if (bar.Visible) fill.Width = bar.Width * Math.Max(0, current.Index - 1) / current.Total;
             totals.Text = $"{done} done, {failed} failed";

@@ -3,7 +3,7 @@
   "schema_version": 3,
   "package_version": "0.0.9",
   "totals": {
-    "tools": 261,
+    "tools": 263,
     "resources": 13,
     "prompts": 5,
     "groups": 28
@@ -15,14 +15,14 @@
     "blocks": 9,
     "corner_ops": 4,
     "dimensions": 5,
-    "drawing": 12,
+    "drawing": 13,
     "engineering": 10,
     "entity_creation": 18,
     "entity_modification": 17,
     "entity_query": 9,
     "environment": 22,
     "layers": 16,
-    "layouts": 12,
+    "layouts": 13,
     "mechanical": 16,
     "page_setup": 6,
     "pid": 10,
@@ -816,7 +816,10 @@
       "evidence": {
         "live": "pass",
         "smokes": [
-          "settings"
+          "document",
+          "mech",
+          "settings",
+          "understand"
         ]
       }
     },
@@ -2168,6 +2171,37 @@
       }
     },
     {
+      "name": "drawing_export_gis",
+      "group": "drawing",
+      "cost": "mutate",
+      "summary": "Write the plan as GIS layers (GeoPackage) for ArcGIS Pro or QGIS, after a review.",
+      "acad": [
+        "MAPEXPORT"
+      ],
+      "synonyms": [
+        "export to arcgis",
+        "export to qgis",
+        "geopackage",
+        "shapefile",
+        "geodatabase",
+        "plots with their areas as gis layers",
+        "check that the plots are closed",
+        "coordinate system of the plan"
+      ],
+      "tags": [
+        "drawing",
+        "export"
+      ],
+      "annotations": {
+        "title": "Export to GIS",
+        "destructiveHint": false
+      },
+      "evidence": {
+        "live": "unmeasured",
+        "smokes": []
+      }
+    },
+    {
       "name": "drawing_export_pdf",
       "group": "drawing",
       "cost": "mutate",
@@ -2192,8 +2226,13 @@
         "title": "Export PDF"
       },
       "evidence": {
-        "live": "unmeasured",
-        "smokes": []
+        "live": "partial",
+        "smokes": [
+          "document",
+          "mech",
+          "settings",
+          "understand"
+        ]
       }
     },
     {
@@ -4968,6 +5007,39 @@
       "evidence": {
         "live": "unmeasured",
         "smokes": []
+      }
+    },
+    {
+      "name": "layout_check",
+      "group": "layouts",
+      "cost": "read",
+      "summary": "Check a sheet before printing: what the paper cuts, texts and viewports on each other.",
+      "acad": [
+        "PREVIEW"
+      ],
+      "synonyms": [
+        "check the sheet before printing",
+        "is the layout ready to plot",
+        "text overlapping on the sheet",
+        "outside the paper",
+        "viewports overlap"
+      ],
+      "tags": [
+        "layout",
+        "validation"
+      ],
+      "annotations": {
+        "title": "Layout: Check Before Printing",
+        "readOnlyHint": true
+      },
+      "evidence": {
+        "live": "pass",
+        "smokes": [
+          "document",
+          "mech",
+          "settings",
+          "understand"
+        ]
       }
     },
     {

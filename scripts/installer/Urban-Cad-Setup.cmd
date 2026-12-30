@@ -32,7 +32,7 @@ $UvSha = 'b656d0fee47bfac6d2656743c74131b248aaadcfa7359fa0b0c05b07d8ed576a'
 $Repo = 'https://github.com/nasr95/Urban-Cad_Civil3D-MCP'
 $PluginUrl = "$Repo/releases/download/v$Version/civil3d-plugin-$Version.zip"
 $UvUrl = "https://github.com/astral-sh/uv/releases/download/$UvVersion/uv-x86_64-pc-windows-msvc.zip"
-$Package = "urban-cad-civil3d-mcp[com,pdf,office] @ $Repo/archive/refs/tags/v$Version.zip"
+$Package = "urban-cad-civil3d-mcp[com,pdf,office,gis] @ $Repo/archive/refs/tags/v$Version.zip"
 $Entry = 'urban-cad-civil3d'
 
 # Outside AppData: Store apps such as Claude Desktop see a private copy of that. One folder per version, so an update

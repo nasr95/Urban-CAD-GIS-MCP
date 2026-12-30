@@ -471,6 +471,8 @@ class Settings:
         # The tools that run inside AutoCAD / Civil 3D through the C# plugin
         # (civil3d/): "on", "off" or "auto" (the default: on Windows only,
         # because the plugin is). Read when server.py is imported.
+        #: The panel in Civil 3D that follows the assistant (``civil3d/activity.py``); "0" sends it nothing.
+        self.activity_panel: bool = os.environ.get("CIVIL3D_MCP_PANEL", "").strip() != "0"
         self.plugin_tools: str = os.environ.get("PLUGIN_TOOLS", "auto").lower().strip()
 
         # The tools for the Blender the user has open (blender_link/): "on"

@@ -652,6 +652,9 @@ async def test_tool_group_sizes_are_unchanged():
     `drawing_export_blender` (the plan as a Blender scene) is tagged `drawing`
     and `export` like the other exports and files under `drawing` (11 -> 12):
     261 tools.
+
+    `drawing_export_gis` files under `drawing` beside it (12 -> 13), and
+    `layout_check` under `layouts` (12 -> 13): 263 tools.
     """
     sizes = {label: len(names) for label, names in (await server._tool_groups()).items()}
     assert sizes == {
@@ -661,14 +664,14 @@ async def test_tool_group_sizes_are_unchanged():
         "blocks": 9,
         "corner_ops": 4,
         "dimensions": 5,
-        "drawing": 12,  # + drawing_export_blender
+        "drawing": 13,  # + drawing_export_blender, drawing_export_gis
         "engineering": 10,
         "entity_creation": 18,
         "entity_modification": 17,  # + entity_modify_where (1.8-12)
         "entity_query": 9,
         "environment": 22,
         "layers": 16,  # + layer_rename, layer_merge (1.8-12)
-        "layouts": 12,
+        "layouts": 13,  # + layout_check
         "mechanical": 16,  # + mech_part_revise (1.8-19), nest_parts (1.8.1)
         "page_setup": 6,
         "pid": 10,  # + pid_project (1.8-21)
@@ -684,4 +687,4 @@ async def test_tool_group_sizes_are_unchanged():
         "validation": 1,
         "view": 4,
     }
-    assert sum(sizes.values()) == 261
+    assert sum(sizes.values()) == 263

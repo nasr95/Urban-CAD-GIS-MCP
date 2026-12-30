@@ -84,6 +84,7 @@ from security import (
     KINDS_DRAWING,
     KINDS_DWG,
     KINDS_DXF,
+    KINDS_GIS,
     KINDS_IMAGE,
     KINDS_PDF,
     KINDS_REPORT,
@@ -2271,7 +2272,7 @@ async def _apply_tool_profile(profile: str | None = None) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# ── SECTION 1: Drawing Management (13 tools) ────────────────────────────────
+# ── SECTION 1: Drawing Management (15 tools) ────────────────────────────────
 # ---------------------------------------------------------------------------
 
 
@@ -2692,6 +2693,124 @@ async def drawing_export_blender(
     )
 
 
+@cad_tool(
+    summary="Write the plan as GIS layers (GeoPackage) for ArcGIS Pro or QGIS, after a review.",
+    cost="mutate",
+)
+@mcp.tool(
+    annotations={"title": "Export to GIS", "destructiveHint": False},
+    tags={"drawing", "export"},
+)
+async def drawing_export_gis(
+    epsg: Annotated[
+        int,
+        "Coordinate system the drawing is drawn on, as an EPSG number: 32637 WGS 84 / UTM 37N, 9357 KSA-GRF17 / "
+        "UTM 37N. Ask the user; never guess it",
+    ],
+    output: Annotated[
+        str | None, "The .gpkg file to write. Omit it to only review the plan"
+    ] = None,
+    layers: Annotated[
+        dict[str, list[str]] | None,
+        "Layers of each class, * allowed: {'plot': ['PLOTS'], 'road': [...], 'building': [...], 'paving': [...], "
+        "'green': [...], 'water': [...], 'tree': [...]}. Omit to guess from the names",
+    ] = None,
+    unit: Annotated[
+        str | None, "Unit of the drawing (m, cm, mm, ft, in) when it does not state one"
+    ] = None,
+    ignore_problems: Annotated[
+        bool, "Write the file although the review found problems; only after the user agreed"
+    ] = False,
+    ctx: Context = None,
+) -> dict:
+    """Write the open plan as GIS layers: plots, buildings, roads, paving, green, water and trees.
+
+    One GeoPackage, which ArcGIS Pro and QGIS open as it is. Every feature keeps its handle and CAD layer, areas and
+    perimeters in metres, and plots and buildings the texts written inside them (`label`: the plot number). The
+    drawing is not changed.
+
+    The review comes first, and a problem stops the export: `not_closed` (a plot or building outline with a gap, with
+    its size), `crosses_itself`, `plots_overlap`. Coordinates outside the area of the system are refused. A wrong UTM
+    zone is not noticed by itself: tell the user the place `middle` names (latitude, longitude) and have it confirmed.
+    `layers_guessed` and `omitted` say what was taken for what and what was left out. Civil 3D parcel objects are not
+    outlines and are not read.
+    """
+    from engineering.gis.export import export_gis
+
+    target = validate_path(output, allow_write=True, kinds=KINDS_GIS) if output else None
+    await ctx.info(f"GIS export: {target or 'review only'}")
+    return await export_gis(
+        _backend(ctx),
+        str(target) if target else None,
+        epsg,
+        layers=layers,
+        unit=unit,
+        ignore_problems=ignore_problems,
+    )
+
+
+def _sheet_origin(x: float | None, y: float | None) -> tuple[float, float] | None:
+    return None if x is None and y is None else (x or 0.0, y or 0.0)
+
+
+async def _sheet_reports(backend, layouts: list[str] | None) -> list[dict]:
+    """The check of each named paper-space layout (of every one when None); Model and unknown names are left out."""
+    from engineering.sheet.check import check_sheet
+    from engineering.understand.snapshot import take_snapshot
+
+    wanted = None if layouts is None else {str(name).strip().casefold() for name in layouts}
+    setups = [
+        row
+        for row in await backend.page_setup_list()
+        if wanted is None or row["layout"].casefold() in wanted
+    ]
+    if not setups:
+        return []
+    snap = await take_snapshot(backend)
+    return [await asyncio.to_thread(check_sheet, snap, setup) for setup in setups]
+
+
+async def _refuse_unready_sheets(backend, layouts: list[str] | None) -> None:
+    from engineering.errors import InvalidArgsError
+    from engineering.sheet.check import first_words
+
+    bad = [report for report in await _sheet_reports(backend, layouts) if not report["ready"]]
+    if bad:
+        raise InvalidArgsError(
+            "nothing was plotted. "
+            + "; ".join(first_words(report) for report in bad[:5])
+            + ". layout_check lists every problem; correct them, or ask the user and pass ignore_problems=True."
+        )
+
+
+@cad_tool(
+    summary="Check a sheet before printing: what the paper cuts, texts and viewports on each other.",
+    cost="read",
+)
+@mcp.tool(
+    annotations={"title": "Layout: Check Before Printing", "readOnlyHint": True},
+    tags={"layout", "validation"},
+)
+async def layout_check(
+    layout: Annotated[
+        str | None, "Paper-space layout to check; omit for every sheet of the drawing"
+    ] = None,
+    ctx: Context = None,
+) -> dict:
+    """Say whether a sheet is fit to print, and what is wrong where.
+
+    Problems, which also stop `drawing_export_pdf` and `batch_plot`: `cut_by_the_paper` (reaches past an edge, by how
+    many mm), `text_over_text`, `viewports_overlap` (a small view wholly inside a larger one is a key map, not a
+    fault). Warnings stop nothing: `in_the_printer_margin`, `beside_the_paper`, `empty_sheet`. Layers that are off,
+    frozen or not plotted are left out. Text sizes are estimated from the font, slanted texts and what is inside a
+    block are not compared, and it does not judge the design: look at the sheet as well.
+    """
+    reports = await _sheet_reports(_backend(ctx), None if layout is None else [layout])
+    if layout is not None and not reports:
+        raise ToolError(f"layout_check: no paper-space layout {layout!r}")
+    return {"ok": True, "ready": all(r["ready"] for r in reports), "sheets": reports}
+
+
 @cad_tool(summary="Plot the drawing, or one paper-space layout, to PDF.", cost="mutate")
 @mcp.tool(
     annotations={"title": "Export PDF"},
@@ -2704,10 +2823,19 @@ async def drawing_export_pdf(
         "Paper-space layout to plot (default: model space). COM plots the layout "
         "natively incl. viewport content; ezdxf renders the layout's own entities.",
     ] = None,
+    ignore_problems: Annotated[
+        bool, "Plot a layout `layout_check` finds problems on; only after the user agreed"
+    ] = False,
     ctx: Context = None,
 ) -> dict:
-    """Export the current drawing (or a paper-space layout) to PDF."""
+    """Export the current drawing (or a paper-space layout) to PDF.
+
+    A layout is checked first (`layout_check`), and nothing is written when the paper cuts something or texts or
+    viewports lie on each other: the refusal says what and where.
+    """
     validated = validate_path(path, allow_write=True, kinds=KINDS_PDF)
+    if layout and not ignore_problems:
+        await _refuse_unready_sheets(_backend(ctx), [layout])
     await ctx.info(f"Exporting PDF: {validated}")
     await ctx.report_progress(0, 100)
     result = await _backend(ctx).drawing_export_pdf(str(validated), layout=layout)
@@ -8840,8 +8968,11 @@ async def titleblock_apply_iso_a3(
     sheet: Annotated[str, Field(default="1/1")] = "1/1",
     revision: Annotated[str, Field(default="A")] = "A",
     company: Annotated[str, Field(default="Anka-Makine")] = "Anka-Makine",
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None,
+        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         "Paper-space layout to draw the sheet on (create it with layout_create). "
@@ -8876,7 +9007,7 @@ async def titleblock_apply_iso_a3(
     return await apply_iso_a3_titleblock(
         backend,
         metadata=metadata,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         layout=layout or None,
     )
 
@@ -11428,6 +11559,9 @@ async def batch_plot(
     file_pattern: Annotated[
         str, "File name per sheet; {drawing} and {layout} are substituted."
     ] = "{drawing}-{layout}.pdf",
+    ignore_problems: Annotated[
+        bool, "Plot sheets `layout_check` finds problems on; only after the user agreed"
+    ] = False,
     ctx: Context = None,
 ) -> dict:
     """AutoCAD's PUBLISH for a PDF set, through `drawing_export_pdf(layout=…)`.
@@ -11436,6 +11570,9 @@ async def batch_plot(
     PDF that was written** (`/MediaBox`, points → mm), with `paper` naming the
     catalogue size it matches within 0.5 mm — so the sheet size is verified,
     never assumed. Model space is included only when named.
+
+    Every sheet is checked first (`layout_check`): one with a problem stops the
+    whole set, and the refusal names it.
 
     Refused before any file is written: a format other than pdf, an empty
     `layouts` list, a layout that does not exist, a `file_pattern` containing a
@@ -11450,6 +11587,8 @@ async def batch_plot(
             f"batch_plot: format must be 'pdf' (got {format!r}); PDF is the only plot format"
         )
     destination = validate_path(output_dir, allow_write=True, kinds=DIRECTORY)
+    if not ignore_problems:
+        await _refuse_unready_sheets(_backend(ctx), layouts)
     await ctx.info(f"Batch plotting {layouts or 'every sheet'} to {destination}")
     try:
         return await _batch_plot(_backend(ctx), layouts, str(destination), file_pattern)
@@ -13320,11 +13459,10 @@ async def sheet_frame(
         ),
     ] = True,
     origin_x: Annotated[
-        float, Field(default=0.0, description="X of the sheet's lower-left corner (WCS).")
-    ] = 0.0,
-    origin_y: Annotated[
-        float, Field(default=0.0, description="Y of the sheet's lower-left corner (WCS).")
-    ] = 0.0,
+        float | None,
+        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         Field(
@@ -13354,7 +13492,7 @@ async def sheet_frame(
         orientation=orientation,
         zones=zones,
         marks=marks,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         layout=layout or None,
     )
 
@@ -13403,8 +13541,11 @@ async def titleblock_apply(
     marks: Annotated[
         bool, Field(default=False, description="Add the centring and trimming marks.")
     ] = False,
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None,
+        "X of the sheet's lower-left corner. Omit both: the paper's own corner on a `layout`, else 0",
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     layout: Annotated[
         str,
         Field(
@@ -13446,7 +13587,7 @@ async def titleblock_apply(
         _backend(ctx),
         size=size,
         metadata=metadata,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         orientation=orientation,
         projection=projection or None,
         frame=frame,
@@ -13487,8 +13628,10 @@ async def revision_add(
         str, Field(default="A3", description="Sheet the block is placed on: A4-A0.")
     ] = "A3",
     orientation: Annotated[str, Field(default="landscape")] = "landscape",
-    origin_x: Annotated[float, Field(default=0.0)] = 0.0,
-    origin_y: Annotated[float, Field(default=0.0)] = 0.0,
+    origin_x: Annotated[
+        float | None, "As given to the title block; omit both when it was placed without them"
+    ] = None,
+    origin_y: Annotated[float | None, "Y of that corner"] = None,
     cloud_segment: Annotated[
         float, Field(default=8.0, gt=0, description="Revision-cloud arc segment length (mm).")
     ] = 8.0,
@@ -13520,7 +13663,7 @@ async def revision_add(
         tags=tags or (),
         size=size,
         orientation=orientation,
-        origin=(origin_x, origin_y),
+        origin=_sheet_origin(origin_x, origin_y),
         cloud_segment=cloud_segment,
         layout=layout or None,
     )
@@ -16415,7 +16558,7 @@ def _register_plugin_tools() -> int:
         packs[next(pack for pack in catalog.PACKS if pack in tool.tags)].add(tool.name)
         PLUGIN_ALIASES[tool.name] = ToolAliases(acad=(), synonyms=catalog.synonyms(tool.name))
     PLUGIN_TOOL_NAMES.update(tool.name for tool in tools)
-    activity.NOTIFIER.enabled = True
+    activity.NOTIFIER.enabled = config.settings.activity_panel
     PACK_TOOL_NAMES.update({pack: frozenset(names) for pack, names in packs.items()})
     TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, *catalog.PACKS)
     _apply_discovery_mode()

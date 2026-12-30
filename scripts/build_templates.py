@@ -184,6 +184,8 @@ async def build_template(spec: TemplateSpec, out_dir: Path) -> dict:
                     drawing_no="TEMPLATE",
                     scale=spec.scale if spec.scale != "fit" else "1:1",
                 ),
+                # The sheet gets its zero margins below, after the frame.
+                origin=(0.0, 0.0),
                 layout=spec.layout,
             )
         setup = resolve_page_setup(

@@ -63,11 +63,11 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 ## ماذا تقدم الأداة
 
-كان العمل موزعًا على مشاريع مفتوحة المصدر، فجمعناها بفضل الله في خادم واحد، بمجموع 734 أداة:
+كان العمل موزعًا على مشاريع مفتوحة المصدر، فجمعناها بفضل الله في خادم واحد، بمجموع 736 أداة:
 
 | المجموعة | العدد | العمل |
 |---|---|---|
-| أدوات الأوتوكاد الأساسية | 261 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
+| أدوات الأوتوكاد الأساسية | 263 | الرسم والتعديل والطبقات والأبعاد والبلوكات واللوحات والمراجعة، وتعمل أيضًا على ملفات DXF دون فتح الأوتوكاد |
 | أدوات `civil_` | 18 | أساسيات Civil 3D دون تركيب الإضافة: الأسطح والحفر والردم والمحاور والقطاعات ونقاط الرفع |
 | أدوات `c3d_` | 256 | الأسطح والمحاور والقطاعات والشبكات والتسويات والمناسيب والتوقيع وتقسيم الأراضي والكميات |
 | أدوات `acad_` و`aca_` | 182 | المجسمات والبلوكات ومعالجة النوافذ المنبثقة، وعناصر AutoCAD Architecture من جدران وأبواب وشبابيك وأسقف |
@@ -86,11 +86,26 @@ Merged and developed by the servant of Allah **Mohamed Mahmoud Nasrallah** ([nas
 
 مثال على الطلب: «انقل المخطط إلى Blender على سطح التصميم، والفيلات بارتفاع 8 متر، ولون الواجهات حجري، والشمس وقت العصر، واعمل رندر».
 
+### من الرسم إلى ArcGIS Pro أو QGIS
+
+أداة `drawing_export_gis` تكتب المخطط طبقات GIS في ملف واحد (GeoPackage) يفتحه ArcGIS Pro و QGIS مباشرة: القطع والمباني والطرق والأرصفة والمناطق الخضراء والمياه والأشجار. مع كل عنصر مساحته ومحيطه وطبقته في الكاد، ومع كل قطعة النص المكتوب داخلها، مثل رقم القطعة.
+
+- **مراجعة قبل التصدير:** تتوقف إذا وجدت قطعة غير مغلقة أو قطعتين متداخلتين أو حدًّا يقطع نفسه، وتذكر العنصر ومكانه.
+- **الإحداثيات:** تحدد نظام الإحداثيات برقم EPSG، مثل 32637 أو 9357، وترفض الأداة الرسم إذا كان خارج منطقته. وتعطيك خط الطول والعرض لتتأكد من المكان، لأن خطأ رقم الزون لا يظهر وحده.
+- لا تقرأ قطع Civil 3D من نوع Parcel، بل حدودها المرسومة Polyline.
+
+مثال على الطلب: «راجع المخطط ثم صدّره إلى ArcGIS بنظام KSA-GRF17 UTM 37N، والقطع على طبقة PLOTS».
+
+### متابعة المساعد وفحص اللوحات
+
+- **لوحة المتابعة داخل Civil 3D 2026 و 2027:** تفتح وحدها عند أول عمل للمساعد، وتعرض اسمه والخطوة الجارية ونسبة التنفيذ والوقت وما فشل وسببه، لكل أدوات الأداة وليس أدوات الإضافة فقط. إذا أغلقتها فأعدها بالأمر `MCPPANEL`. ومنها زر يفتح سجل التعديلات، وفيه اسم المساعد مع كل تعديل يمر بالإضافة.
+- **فحص اللوحة قبل الطباعة:** أداة `layout_check` تكشف ما تقطعه حافة الورقة، والنصوص المتداخلة، والـ Viewports المتداخلة. وتتوقف الطباعة إلى PDF عند وجود مشكلة حتى تُصلح أو توافق عليها.
+
 ## المتطلبات
 
 | الأدوات | البرنامج المطلوب |
 |---|---|
-| الأدوات الأساسية (261) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
+| الأدوات الأساسية (263) | أي إصدار من AutoCAD من 2013 إلى 2027 على Windows، ومنها Civil 3D |
 | الأدوات الأساسية على ملفات DXF | لا يلزم أي برنامج |
 | أدوات `civil_` (18) | أي إصدار من Civil 3D من 2013 إلى 2027 |
 | أدوات `c3d_` و`acad_` و`aca_` (438) | Civil 3D إصدار 2026 أو 2027 |
@@ -161,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 </div>
 
 ```powershell
-uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9" autocad-mcp doctor
+uvx --from "urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9" autocad-mcp doctor
 ```
 
 <div dir="rtl">
@@ -191,7 +206,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
       "command": "uvx",
       "args": [
         "--from",
-        "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9",
+        "urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9",
         "autocad-mcp"
       ],
       "env": { "DISCOVERY_MODE": "search" }
@@ -325,7 +340,7 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
 
 | | AutoCAD MCP Pro 1.9 | Civil 3D MCP 1.5 | Nodal 0.3.3 | هذه الأداة |
 |---|---|---|---|---|
-| عدد الأدوات | 260 | 255 | 185 | 734 |
+| عدد الأدوات | 260 | 255 | 185 | 736 |
 | العمل على DXF دون أوتوكاد | نعم | لا | لا | نعم |
 | أدوات Civil 3D | لا | نعم | جزئيًا | نعم |
 | أدوات AutoCAD Architecture | لا | لا | نعم | نعم |
@@ -356,11 +371,11 @@ claude plugin install urban-cad-civil3d-mcp@urban-cad-civil3d
 
 ## What it does
 
-The work was spread over open source projects. They are brought together here in one server, with 734 tools:
+The work was spread over open source projects. They are brought together here in one server, with 736 tools:
 
 | Group | Tools | Work |
 |---|---|---|
-| AutoCAD core tools | 261 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
+| AutoCAD core tools | 263 | Drawing, editing, layers, dimensions, blocks, layouts and review. They also work on DXF files without AutoCAD |
 | `civil_` tools | 18 | Civil 3D basics without the plugin: surfaces, cut and fill, alignments, profiles and survey points |
 | `c3d_` tools | 256 | Surfaces, alignments, profiles, pipe networks, grading, levels, setting out, land subdivision and quantities |
 | `acad_` and `aca_` tools | 182 | Solids, blocks, dialog handling, and AutoCAD Architecture walls, doors, windows and roofs |
@@ -379,11 +394,24 @@ The levels come from a surface open in Civil 3D or from spot levels you give. Wi
 
 Ask for example: "Take the plan into Blender on the design surface, with the villas 8 m high and stone-coloured walls, set an afternoon sun and render it".
 
+### From the drawing to ArcGIS Pro or QGIS
+
+`drawing_export_gis` writes the plan as GIS layers in one file (GeoPackage) that ArcGIS Pro and QGIS open directly: plots, buildings, roads, paving, green, water and trees. Each feature keeps its area, perimeter and CAD layer, and each plot the text written inside it, such as its number.
+
+- **A review first:** it stops at a plot that is not closed, two plots that overlap or an outline that crosses itself, and names the object and its place.
+- **Coordinates:** you name the system by its EPSG number, such as 32637 or 9357, and a drawing outside its area is refused. It gives you the latitude and longitude to confirm, because a wrong UTM zone does not show by itself.
+- Civil 3D Parcel objects are not read, only outlines drawn as polylines.
+
+### Following the assistant, and checking sheets
+
+- **A panel inside Civil 3D 2026 and 2027:** it opens at the assistant's first action and shows its name, the step it is on, the progress, the time, and what failed and why, for every tool and not only the plugin's. `MCPPANEL` opens it again. A button opens the edit log, which names the assistant beside every change made through the plugin.
+- **Sheets before printing:** `layout_check` finds what the edge of the paper cuts, texts on each other and viewports on each other. Plotting to PDF stops at a problem until it is corrected or you agree to it.
+
 ## Requirements
 
 | Tools | Program needed |
 |---|---|
-| Core tools (261) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
+| Core tools (263) | Any AutoCAD from 2013 to 2027 on Windows, Civil 3D included |
 | Core tools on DXF files | No CAD program |
 | `civil_` tools (18) | Any Civil 3D from 2013 to 2027 |
 | `c3d_`, `acad_` and `aca_` tools (438) | Civil 3D 2026 or 2027 |
@@ -445,7 +473,7 @@ Open Civil 3D and type `MCPSTATUS` to check that the plugin is running. An earli
 Run this once before you connect the assistant. It downloads the libraries (more than 50 MB), checks the computer, and can take several minutes on a slow connection. Without it, the assistant may give up on the first start before the download ends:
 
 ```powershell
-uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9" autocad-mcp doctor
+uvx --from "urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v0.0.9" autocad-mcp doctor
 ```
 
 Then, in Claude Code, run the two `claude plugin` commands shown in the Arabic section above. In Claude Desktop, or any other MCP client, add the JSON block shown above to its settings file.

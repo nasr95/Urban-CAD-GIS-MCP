@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A panel in Civil 3D that follows the assistants step by step: name, step, progress, time, failures and their reason. It
+  covers the AutoCAD tools too, which never pass through the plugin: the server reports every call and batch step.
+  `MCPPANEL` opens it, `CIVIL3D_MCP_PANEL=0` keeps it from opening by itself. The idea comes from
+  [ArcGIS Pro Bridge for Codex](https://github.com/MoZiBai/arcgis-pro-codex-bridge); no code of it is used.
+- `drawing_export_gis`: the plan as GIS layers in a GeoPackage, with areas, perimeters, handles and plot numbers, on any
+  projected EPSG system. It reviews the plan first and stops at open, crossing or overlapping plots and at coordinates
+  outside the area of the system. It needs the new extra `gis` (pyproj).
+- `layout_check`: what the paper cuts, texts on each other and viewports on each other.
+- The edit log of the plugin (`audit.log`) names the assistant of every change.
+
+### Changed
+
+- `drawing_export_pdf` of a layout, and `batch_plot`, check the sheets first and write nothing when one has a problem.
+  `ignore_problems=True` plots them as before.
+
+### Fixed
+
+- `sheet_frame` and the title blocks lie on the paper. A layout's origin is the corner of its printable area, so on a
+  printer with margins the frame was moved by them and its upper border was not printed. `layout_check` found it.
+
 ## [0.0.9] - 2026-12-28
 
 ### Changed

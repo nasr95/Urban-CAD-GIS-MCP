@@ -234,6 +234,29 @@ def frame_prims(
     return tuple(prims)
 
 
+async def paper_corner(backend: AutoCADBackend, layout: str | None, sheet: Pt) -> Pt:
+    """Where the paper's lower-left corner is on ``layout``, when the paper has the size of ``sheet`` (mm).
+
+    A layout's origin is the corner of its *printable* area, so a sheet drawn at (0, 0) lies off the paper by the
+    printer's margins, and its upper border is not printed. (0, 0) for the current space and for a paper of
+    another size, which this frame cannot fit.
+    """
+    if layout is None:
+        return (0.0, 0.0)
+    from engineering.sheet.check import paper_box
+
+    for setup in await backend.page_setup_list():
+        size = setup.get("size_mm")
+        if setup["layout"] != layout or not size:
+            continue
+        found = paper_box(setup)
+        if found and abs(size[0] - sheet[0]) <= 1 and abs(size[1] - sheet[1]) <= 1:
+            paper, _, per_mm = found
+            if abs(per_mm - 1) < 1e-9:
+                return (paper[0], paper[1])
+    return (0.0, 0.0)
+
+
 async def enter_layout(backend: AutoCADBackend, layout: str | None, *, caller: str) -> str:
     """Make `layout` current and return the space to restore afterwards.
 
@@ -313,12 +336,16 @@ async def draw_sheet_frame(
     orientation: str = "landscape",
     zones: bool = True,
     marks: bool = True,
-    origin: Pt = (0.0, 0.0),
+    origin: Pt | None = None,
     layout: str | None = None,
 ) -> dict:
-    """Draw the ISO 5457 frame. Every refusal fires before the first entity."""
+    """Draw the ISO 5457 frame, on the paper's own corner when no ``origin`` is given.
+
+    Every refusal fires before the first entity."""
     metrics = frame_metrics(size, orientation=orientation)
     prims = frame_prims(size, orientation=orientation, zones=zones, marks=marks)
+    if origin is None:
+        origin = await paper_corner(backend, layout, metrics["sheet"])
     previous = await enter_layout(backend, layout, caller="sheet_frame")
     try:
         handles = await draw_sheet_prims(backend, prims, origin=origin)

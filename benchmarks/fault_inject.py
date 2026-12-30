@@ -55,6 +55,7 @@ WAL index the dead process left behind).
 
 from __future__ import annotations
 
+import contextlib
 import gc
 import json
 import os
@@ -349,8 +350,10 @@ class ServerProcess:
                 deadline = time.monotonic() + 5.0
                 while pid_alive(self.server_pid, self.server_token):
                     if time.monotonic() > deadline:
-                        os.kill(self.server_pid, signal.SIGTERM)  # TerminateProcess
-                        self.orphan_terminated = True
+                        # Windows answers "access denied" for a process that is already ending.
+                        with contextlib.suppress(PermissionError):
+                            os.kill(self.server_pid, signal.SIGTERM)  # TerminateProcess
+                            self.orphan_terminated = True
                         break
                     time.sleep(0.05)
         finally:

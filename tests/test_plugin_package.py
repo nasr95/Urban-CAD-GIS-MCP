@@ -208,7 +208,7 @@ def test_mcp_json_runs_the_pinned_package_with_its_extras() -> None:
     args = " ".join(server["args"])
     version = _pyproject_version()
     assert (
-        f"urban-cad-civil3d-mcp[com,pdf,office] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v{version}"
+        f"urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+https://github.com/nasr95/Urban-Cad_Civil3D-MCP@v{version}"
         in args
     )
     assert server["args"][-1] == "autocad-mcp"

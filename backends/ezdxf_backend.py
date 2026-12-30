@@ -2176,6 +2176,11 @@ class EzdxfBackend(EzdxfCheckpoints, EzdxfChangeSets, AutoCADBackend):
                 # K1 (1.8.0): drawing_open converts a DWG to DXF - the ODA File
                 # Converter first, then accoreconsole - re-evaluated per call.
                 "dwg_read": dwg_read.capability(_odafc_available()),
+                "gis_export": (
+                    FeatureCapability(True, "pyproj")
+                    if find_spec("pyproj") is not None
+                    else FeatureCapability(False, reason="optional_dependency_missing:pyproj")
+                ),
                 "xlsx_write": (
                     FeatureCapability(True, "openpyxl")
                     if find_spec("openpyxl") is not None

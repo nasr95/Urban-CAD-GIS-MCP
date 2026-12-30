@@ -121,7 +121,10 @@
     "batch_plot": {
       "live": "pass",
       "smokes": [
-        "settings"
+        "document",
+        "mech",
+        "settings",
+        "understand"
       ]
     },
     "block_create_from_entities": {
@@ -369,9 +372,18 @@
         "render"
       ]
     },
-    "drawing_export_pdf": {
+    "drawing_export_gis": {
       "live": "unmeasured",
       "smokes": []
+    },
+    "drawing_export_pdf": {
+      "live": "partial",
+      "smokes": [
+        "document",
+        "mech",
+        "settings",
+        "understand"
+      ]
     },
     "drawing_finalize": {
       "live": "partial",
@@ -893,6 +905,15 @@
     "layer_unlock": {
       "live": "unmeasured",
       "smokes": []
+    },
+    "layout_check": {
+      "live": "pass",
+      "smokes": [
+        "document",
+        "mech",
+        "settings",
+        "understand"
+      ]
     },
     "layout_copy": {
       "live": "unmeasured",

@@ -54,7 +54,7 @@ namespace Civil3DMcp
                 if (active != null) reply["doc"] = DocIds.Meta(active);
                 // Every real change and every refused change goes into the audit log.
                 if (!dryRun && tool != null && Tools.TryGetValue(tool, out var e) && !e.ro)
-                    Audit.Tool(active, tool, args, reply);
+                    Audit.Tool(active, tool, args, reply, client);
             }
             catch { }
             return reply;

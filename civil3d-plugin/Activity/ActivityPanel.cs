@@ -30,7 +30,7 @@ namespace Civil3DMcp.Activity
                 {
                     bool dark = true;
                     try { dark = Convert.ToInt32(Application.GetSystemVariable("COLORTHEME")) == 0; } catch { }
-                    view = new ActivityView(dark);
+                    view = new ActivityView(dark, OpenLog);
                     palette = new PaletteSet("Urban Cad: activity", "MCPPANEL", new Guid("4C1B7E0D-52B7-4D0B-9A57-0E6E5B0C9F31"))
                     {
                         Style = PaletteSetStyles.ShowCloseButton | PaletteSetStyles.ShowAutoHideButton | PaletteSetStyles.ShowPropertiesMenu,
@@ -41,6 +41,13 @@ namespace Civil3DMcp.Activity
                 palette.Visible = true;
             }
             catch (Exception ex) { PluginEntry.Say($"\n[Civil3D MCP] The activity panel did not open: {ex.Message}\n"); }
+        }
+
+        /// <summary>The record of every change, refusal and permission, with the assistant that asked for it.</summary>
+        static void OpenLog()
+        {
+            if (System.IO.File.Exists(Audit.LogFile)) System.Diagnostics.Process.Start("notepad.exe", $"\"{Audit.LogFile}\"");
+            else PluginEntry.Say("\n[Civil3D MCP] No change has been made yet, so there is no log.\n");
         }
 
         /// <summary>A tool is about to hold the main thread: draw first, or the panel would show the step before it.</summary>

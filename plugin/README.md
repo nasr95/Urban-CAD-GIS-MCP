@@ -15,7 +15,7 @@ are `claude plugin marketplace add nasr95/Urban-Cad_Civil3D-MCP` and
 
 | Part | Where | What it does |
 |---|---|---|
-| MCP server `autocad` | `.mcp.json` | Runs `uvx --from "urban-cad-civil3d-mcp[com,pdf,office] @ git+…@v<version>" autocad-mcp` — this repository at exactly this plugin's version, with the live-AutoCAD (`com`, Windows only), PDF/screenshot (`pdf`) and workbook (`office`) extras. Needs [uv](https://docs.astral.sh/uv/). |
+| MCP server `autocad` | `.mcp.json` | Runs `uvx --from "urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+…@v<version>" autocad-mcp` — this repository at exactly this plugin's version, with the live-AutoCAD (`com`, Windows only), PDF/screenshot (`pdf`) and workbook (`office`) extras. Needs [uv](https://docs.astral.sh/uv/). |
 | Skill `premium` | `skills/premium/` | The measured workflow: requirements → geometry → verified on the CAD → saved → reopened → delivered, a decision table by source type, and the shortcuts that produce confident wrong answers. Claude loads it on its own for drawing work; invoke it directly as `/urban-cad-civil3d-mcp:premium`. |
 | Eval cases | `evals/` | Twenty-three negative scenarios for `claude plugin eval` (wrong label, two equal holes, schematic metres, prompt injection in drawing text, a saved file confirmed from memory, ...); see `evals/README.md` and, for running them, `benchmarks/skill_eval/README.md` in the repository. Not loaded at run time. |
 
@@ -43,7 +43,7 @@ one variable:
 AUTOCAD_MCP_SOURCE=C:/path/to/Autocad-MCP[com,pdf,office]
 ```
 
-`.mcp.json` passes `${AUTOCAD_MCP_SOURCE:-urban-cad-civil3d-mcp[com,pdf,office] @ git+…@v<version>}`
+`.mcp.json` passes `${AUTOCAD_MCP_SOURCE:-urban-cad-civil3d-mcp[com,pdf,office,gis] @ git+…@v<version>}`
 to `uvx --from`, so with the variable set the plugin runs the checkout (any
 `uvx --from` source works: a folder, a wheel, a `git+https://` URL); unset, it
 runs the pinned release. Set it in the shell that starts Claude Code, or in the

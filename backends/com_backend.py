@@ -3586,6 +3586,11 @@ class ComBackend(ComCheckpoints, AutoCADBackend):
                 ),
                 # K1 (1.8.0): AutoCAD opens a DWG itself (Documents.Open).
                 "dwg_read": FeatureCapability(True, "native"),
+                "gis_export": (
+                    FeatureCapability(True, "pyproj")
+                    if find_spec("pyproj") is not None
+                    else FeatureCapability(False, reason="optional_dependency_missing:pyproj")
+                ),
                 "xlsx_write": (
                     FeatureCapability(True, "openpyxl")
                     if find_spec("openpyxl") is not None

@@ -79,7 +79,7 @@
     {
       "id": "viewport",
       "tool": "viewport_create",
-      "args": {"layout": "$inputs.layout", "center_x": 215.0, "center_y": 180.0, "width": 380.0, "height": 190.0, "view_center_x": "$inputs.view_center_x", "view_center_y": "$inputs.view_center_y", "scale": "$inputs.scale"},
+      "args": {"layout": "$inputs.layout", "center_x": 208.0, "center_y": 162.0, "width": 376.0, "height": 186.0, "view_center_x": "$inputs.view_center_x", "view_center_y": "$inputs.view_center_y", "scale": "$inputs.scale"},
       "bind": "viewport",
       "purpose": "A viewport inside the frame, above the title block, showing the model.",
       "evidence": "The viewport handle, its scale and view height."

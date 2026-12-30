@@ -72,10 +72,10 @@ async def apply_iso_a3_titleblock(
     backend: AutoCADBackend,
     *,
     metadata: TitleBlockMetadata,
-    origin: tuple[float, float] = (0.0, 0.0),
+    origin: tuple[float, float] | None = None,
     layout: str | None = None,
 ) -> dict:
-    """Draw a 420x297 ISO 7200 title block at `origin` (lower-left of sheet).
+    """Draw a 420x297 ISO 7200 title block at `origin` (lower-left of sheet; the paper's own corner when not given).
 
     With `layout`, the sheet is drawn on that paper-space layout -- which is
     where a title block belongs, since the border frames the printed sheet

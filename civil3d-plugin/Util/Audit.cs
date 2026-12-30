@@ -9,7 +9,7 @@ namespace Civil3DMcp
     /// <summary>
     /// A plain-text record of every change an assistant makes, every refusal and every permission answer, in
     /// %LOCALAPPDATA%\Civil3DMcp\audit.log (only this Windows user can read it). One line per event:
-    /// time | drawing | tool | outcome | what changed | arguments (shortened). Rolled over at 5 MB.
+    /// time | drawing | tool | outcome | what changed | arguments (shortened) | assistant. Rolled over at 5 MB.
     /// </summary>
     internal static class Audit
     {
@@ -19,16 +19,16 @@ namespace Civil3DMcp
         public static string LogFile => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Civil3DMcp", "audit.log");
 
-        public static void Tool(Document d, string tool, JsonObject args, JsonObject reply)
+        public static void Tool(Document d, string tool, JsonObject args, JsonObject reply, string client)
         {
             bool ok = reply?["ok"]?.GetValue<bool>() == true;
             string outcome = ok ? "ok" : "refused/failed: " + Short(reply?["error"]?.ToString(), 160);
             string changes = reply?["changes"] is JsonObject ch ? Short(ch.ToJsonString(), 300) : "";
-            Write(d, tool, outcome, changes, ArgsText(args));
+            Write(d, tool, outcome, changes, ArgsText(args), client);
         }
 
         public static void Permission(Document d, string tool, bool yes, string client = null) =>
-            Write(d, tool, $"permission: user said {(yes ? "Yes" : "No")}{(client == null ? "" : " to " + client)}", "", "");
+            Write(d, tool, $"permission: user said {(yes ? "Yes" : "No")}", "", "", client ?? "the user");
 
         static string ArgsText(JsonObject args)
         {
@@ -45,12 +45,12 @@ namespace Civil3DMcp
             return s.Length <= max ? s : s.Substring(0, max) + "...";
         }
 
-        static void Write(Document d, string tool, string outcome, string changes, string args)
+        static void Write(Document d, string tool, string outcome, string changes, string args, string client)
         {
             try
             {
                 string name = d != null ? DocIds.Name(d) : "-";
-                var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {name} | {tool} | {outcome} | {changes} | {args}{Environment.NewLine}";
+                var line = $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} | {name} | {tool} | {outcome} | {changes} | {args} | {client}{Environment.NewLine}";
                 lock (Gate)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(LogFile));

@@ -35,6 +35,8 @@ from engineering.sheet.frames import (
     draw_sheet_prims,
     enter_layout,
     frame_metrics,
+    paper_corner,
+    sheet_size,
 )
 
 if TYPE_CHECKING:
@@ -267,7 +269,7 @@ async def add_revision(
     tags=(),
     size: str = "A3",
     orientation: str = "landscape",
-    origin: Pt = (0.0, 0.0),
+    origin: Pt | None = None,
     at: Pt | None = None,
     cloud_segment: float = 8.0,
     layout: str | None = None,
@@ -304,6 +306,8 @@ async def add_revision(
                 "`clouds` to record the row, or draw the sheet on the ezdxf engine.",
             )
 
+    if origin is None:
+        origin = await paper_corner(backend, layout, sheet_size(size, orientation=orientation))
     previous = await enter_layout(backend, layout, caller="revision_add")
     try:
         existing = await read_revisions(backend)
