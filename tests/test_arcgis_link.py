@@ -15,6 +15,7 @@ import socket
 import sys
 import threading
 import tomllib
+import types
 from pathlib import Path
 
 import pytest
@@ -214,3 +215,23 @@ async def test_a_batch_must_say_what_a_failure_leaves_behind(client, arcgis) -> 
     assert "ArcGIS Pro project" in json.dumps(answer)
     failed, answer = await _call(client, "cad_batch", steps=steps, on_error="stop")
     assert not failed and answer["succeeded"] == 1
+
+
+def test_the_sheet_s_legend_leaves_out_a_class_with_nothing_on_the_map(monkeypatch) -> None:
+    """A layer coloured by land use keeps a grey "No value" for later values; the legend listed it empty."""
+    monkeypatch.setitem(sys.modules, "arcpy", types.ModuleType("arcpy"))
+    path = ADDIN / "Install" / "urban_cad.py"
+    spec = importlib.util.spec_from_file_location("urban_cad_under_test", path)
+    addin = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(addin)
+    items = [types.SimpleNamespace(showVisibleFeatures=False) for _ in range(2)]
+    made = []
+
+    def surround(box, kind, frame, name):
+        made.append(kind)
+        return types.SimpleNamespace(items=items)
+
+    addin._legend(types.SimpleNamespace(createMapSurroundElement=surround), "box", "frame")
+
+    assert made == ["LEGEND"]
+    assert all(item.showVisibleFeatures for item in items)

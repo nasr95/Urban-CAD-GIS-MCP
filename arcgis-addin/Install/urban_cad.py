@@ -847,6 +847,17 @@ def _nice(value):
     )
 
 
+def _legend(sheet, box, frame):
+    """The sheet's legend, without the classes that have nothing on the map.
+
+    A layer coloured by a field keeps a grey "No value" for values added later (``_show_the_rest``): listed while
+    no feature uses it, it reads as a mistake.
+    """
+    key = sheet.createMapSurroundElement(box, "LEGEND", frame, name="Legend")
+    for item in key.items:
+        item.showVisibleFeatures = True
+
+
 def layout_create(
     aprx,
     title,
@@ -935,7 +946,7 @@ def layout_create(
                 if side
                 else _rectangle(edge, edge + foot, width - 2 * edge, below - 4 * unit)
             )
-            sheet.createMapSurroundElement(box, "LEGEND", frame, name="Legend")
+            _legend(sheet, box, frame)
         problems = _outside(sheet)
     except BaseException:
         aprx.deleteItem(sheet)
