@@ -96,6 +96,7 @@ namespace Nodal.AcadMcp.Addin
 
         private static JsonObject? Preflight(string tool, bool mutating, JsonObject? expectDoc, string client)
         {
+            Civil3DMcp.Activity.ActivityPanel.BeforeWork();
             var doc = AcApp.DocumentManager.MdiActiveDocument;
             if (doc == null) return mutating ? Fail("No drawing is open in AutoCAD.") : null;
             var refusal = Civil3DMcp.DocIds.Check(doc, expectDoc);

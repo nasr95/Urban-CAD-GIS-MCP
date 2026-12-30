@@ -46,6 +46,7 @@ namespace Civil3DMcp
         /// change and delete (see ChangeLog), then rolls everything back.</summary>
         public static JsonObject Execute(string tool, JsonObject args, JsonObject expectDoc, bool dryRun, string client)
         {
+            Activity.ActivityPanel.BeforeWork();
             var reply = Run(tool, args, expectDoc, dryRun, client);
             try
             {
@@ -70,7 +71,7 @@ namespace Civil3DMcp
                 return Ok(new
                 {
                     pong = true, tools = Count + Nodal.AcadMcp.Addin.NodalHost.Count, version = "0.0.9", port = PluginEntry.Port, pid = Environment.ProcessId,
-                    features = new[] { "drawing_lock", "preview", "request_id", "edit_permission", "image", "nodal" },
+                    features = new[] { "drawing_lock", "preview", "request_id", "edit_permission", "image", "nodal", "activity" },
                     edit_permission = EditPermission.Enabled ? "asks once per drawing and assistant" : "off (CIVIL3D_MCP_ASK=0)"
                 });
             if (tool == "system.list_tools")

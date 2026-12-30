@@ -1,5 +1,6 @@
 using System.Linq;
 using Civil3DMcp.Geo;
+using Civil3DMcp.Activity;
 using System;
 using System.IO;
 using System.Text.Json.Nodes;
@@ -11,6 +12,28 @@ namespace Civil3DMcp.Tests
     public static class Program
     {
         static int passed, failed;
+
+        static void ActivityTests()
+        {
+            var t0 = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            object a = new(), b = new();
+            void Send(object who, string id, string state, int s, int step = 0, int steps = 0, string error = null) =>
+                ActivityLog.Apply(who, id, "c3d_surface_create", state, "Codex", step, steps, error, t0.AddSeconds(s));
+            Send(a, "1", "running", 0); Send(a, "1", "done", 3); Send(a, "1", "running", 9);
+            var (steps, done, failed) = ActivityLog.Read();
+            Check("Activity: a finished step stays finished", steps.Count == 1 && steps[0].State == StepState.Done && done == 1);
+            Check("Activity: time", ActivityLog.Time(steps[0].Elapsed(t0.AddSeconds(99))) == "3.0 s", ActivityLog.Time(steps[0].Elapsed(t0)));
+            Check("Activity: title", steps[0].Title == "Surface create", steps[0].Title);
+            Send(a, "2", "running", 4, 1, 5); Send(b, "3", "running", 4); Send(a, "2b", "failed", 5, 2, 5, "No surface");
+            ActivityLog.Disconnected(a, t0.AddSeconds(6));
+            (steps, done, failed) = ActivityLog.Read();
+            Check("Activity: newest first, with its error", steps[0].Error == "No surface" && failed == 1);
+            Check("Activity: a server that left stops only its own", steps.Single(s => s.Id == "2").State == StepState.Cancelled && steps.Single(s => s.Id == "3").State == StepState.Running);
+            ActivityLog.Clear();
+            Check("Activity: clear keeps what runs", ActivityLog.Read().steps.Single().Id == "3" && ActivityLog.Read().done == 0);
+            for (int i = 0; i < 300; i++) Send(b, "n" + i, "done", 7);
+            Check("Activity: keeps the last 100", ActivityLog.Read().steps.Count == ActivityLog.Keep);
+        }
 
         static void ClientNameTests()
         {
@@ -150,6 +173,7 @@ namespace Civil3DMcp.Tests
             finally { try { Directory.Delete(tmp, true); } catch { } }
 
             ClientNameTests();
+            ActivityTests();
             PlanarTests(Check);
 
             Console.WriteLine($"\n{passed}/{passed + failed} passed");

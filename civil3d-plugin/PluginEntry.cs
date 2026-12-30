@@ -23,8 +23,9 @@ namespace Civil3DMcp
             DocIds.Init();
             UndoTracker.Init();
             LaunchRecord.Write();
+            Activity.ActivityPanel.Init();
             if (StartListener())
-                Say($"\n[Civil3D MCP] Ready. Listening on 127.0.0.1:{Port}. {Router.Count + Nodal.AcadMcp.Addin.NodalHost.Count} tools loaded. Commands: MCPSTATUS, MCPALLOW, MCPREVOKE, MCPSTOP, MCPSTART\n");
+                Say($"\n[Civil3D MCP] Ready. Listening on 127.0.0.1:{Port}. {Router.Count + Nodal.AcadMcp.Addin.NodalHost.Count} tools loaded. Commands: MCPSTATUS, MCPPANEL, MCPALLOW, MCPREVOKE, MCPSTOP, MCPSTART\n");
         }
 
         internal static bool StartListener()
@@ -84,6 +85,10 @@ namespace Civil3DMcp
             Audit.Permission(Application.DocumentManager.MdiActiveDocument, "MCPREVOKE", false);
             PluginEntry.Say($"\n[Civil3D MCP] Edit permission taken back ({n} drawing(s)). Assistants will ask again before changing anything.\n");
         }
+
+        /// <summary>Open the panel that shows what the assistants are doing.</summary>
+        [CommandMethod("MCPPANEL")]
+        public void Panel() => Activity.ActivityPanel.Show();
 
         [CommandMethod("MCPSTOP")]
         public void Stop() { PluginEntry.Server?.Stop(); Status(); }

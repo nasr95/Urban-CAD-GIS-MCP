@@ -51,6 +51,7 @@ from backends.operations import (
     RequiresReconcileError,
 )
 from backends.session_metrics import SESSION_METRICS, result_text_bytes
+from civil3d import activity
 from discovery.aliases import aliases_for, tools_for_command
 from discovery.descriptions import record_wire_description
 from engineering.errors import (
@@ -294,12 +295,18 @@ class AuditMiddleware(Middleware):
             context.message.name, dict(getattr(context.message, "arguments", None) or {})
         )
         start = time.monotonic()
+        shown = _activity_step(tool_name, _backend_name_or_none(context))
         try:
             result = await self._journalled(context, call_next)
         except BaseException as exc:
             _count_call(context, tool_name, start, None, exc)
+            if shown is not None:
+                stopped = isinstance(exc, asyncio.CancelledError)
+                shown.end("cancelled" if stopped else "failed", None if stopped else str(exc))
             raise
         _count_call(context, tool_name, start, result, None)
+        if shown is not None:
+            shown.end(*_activity_outcome(tool_name, result))
         return result
 
     async def _journalled(self, context: MiddlewareContext, call_next):
@@ -541,6 +548,27 @@ def _metrics_payload(ctx, backend) -> dict:
             else "no backend"
         )
     return payload
+
+
+def _activity_step(tool: str, backend: str | None, **position) -> activity.Step | None:
+    """The line of the panel in Civil 3D for this call, or None when it does not belong there."""
+    if not activity.NOTIFIER.enabled or not activity.shows(tool, backend, PLUGIN_TOOL_NAMES):
+        return None
+    return activity.Step(tool, **position)
+
+
+def _activity_outcome(tool: str, result) -> tuple[str, str | None]:
+    """``(state, error)`` for the panel, with cad_batch's own rule for an ``ok: False``."""
+    payload = getattr(result, "structured_content", None)
+    payload = payload if isinstance(payload, dict) else {}
+    declined = payload.get("ok") is False and tool not in _batch_read_only_tools()
+    if not getattr(result, "is_error", False) and not declined:
+        return "done", None
+    if tool == "cad_batch" and "failed" in payload:
+        undone = (payload.get("atomicity") or {}).get("rolled_back")
+        text = f"{payload['failed']} of {payload.get('steps')} steps failed"
+        return "failed", text + ("; every step was undone" if undone else "")
+    return "failed", str(payload.get("message") or payload.get("error") or "The tool declined")
 
 
 def _lifespan_context_or_none(context) -> dict | None:
@@ -7004,6 +7032,22 @@ async def cad_batch(
         return row
 
     async def _run_call(position: int, plan: dict, args: dict, item: int | None = None):
+        """Run one call of a step, shown in Civil 3D's panel: ``(row, structured, ok)``."""
+        shown = _activity_step(
+            plan["tool"], getattr(backend, "name", None), step=position + 1, steps=total
+        )
+        try:
+            row, structured, ok = await _run_step(position, plan, args, item)
+        except BaseException:
+            if shown is not None:
+                shown.end("cancelled")
+            raise
+        if shown is not None:
+            error = None if ok else (row.get("error") or {}).get("message")
+            shown.end("done" if ok else "failed", error)
+        return row, structured, ok
+
+    async def _run_step(position: int, plan: dict, args: dict, item: int | None = None):
         """Run one call of a step: ``(row, structured, ok)``."""
         nonlocal succeeded, failed, executed
         name = plan["tool"]
@@ -16371,6 +16415,7 @@ def _register_plugin_tools() -> int:
         packs[next(pack for pack in catalog.PACKS if pack in tool.tags)].add(tool.name)
         PLUGIN_ALIASES[tool.name] = ToolAliases(acad=(), synonyms=catalog.synonyms(tool.name))
     PLUGIN_TOOL_NAMES.update(tool.name for tool in tools)
+    activity.NOTIFIER.enabled = True
     PACK_TOOL_NAMES.update({pack: frozenset(names) for pack, names in packs.items()})
     TOOL_PACK_NAMES = (*TOOL_PACK_NAMES, *catalog.PACKS)
     _apply_discovery_mode()

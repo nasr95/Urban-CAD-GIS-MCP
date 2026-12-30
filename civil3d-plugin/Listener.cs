@@ -60,6 +60,7 @@ namespace Civil3DMcp
         private void Serve(TcpClient client)
         {
             using (client)
+            using (new Farewell(client))
             using (var stream = client.GetStream())
             using (var reader = new StreamReader(stream, new UTF8Encoding(false)))
             using (var writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true })
@@ -98,6 +99,13 @@ namespace Civil3DMcp
                         writer.WriteLine(reply.ToJsonString());
                         continue;
                     }
+                    if (tool == "system.activity")
+                    {
+                        // Only for the panel: it never touches the drawing and never waits for the main thread.
+                        Activity.ActivityPanel.Notice(client, req["args"] as JsonObject ?? new JsonObject(), Security.ClientName(req["client"]?.ToString()));
+                        writer.WriteLine(new JsonObject { ["id"] = id, ["ok"] = true }.ToJsonString());
+                        continue;
+                    }
                     reply = RequestLog.Begin(requestId);
                     if (reply == null)
                     {
@@ -123,6 +131,14 @@ namespace Civil3DMcp
                     writer.WriteLine(reply.ToJsonString());
                 }
             }
+        }
+
+        /// <summary>Closes the steps a server left running when its connection ends, however it ends.</summary>
+        private sealed class Farewell : IDisposable
+        {
+            private readonly object _source;
+            public Farewell(object source) { _source = source; }
+            public void Dispose() => Activity.ActivityLog.Disconnected(_source, DateTime.UtcNow);
         }
 
         static string Refusal(JsonNode id, string error) =>
